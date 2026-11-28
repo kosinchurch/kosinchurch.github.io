@@ -367,7 +367,7 @@
     var badges = (x.pinned ? '<span class="badge badge--pin">고정</span> ' : '') + (x.category ? '<span class="badge">' + esc(x.category) + '</span>' : '') + counts + sampleTag(x);
     var head = '<span class="post-date">' + fmtDate(x.date) + '</span><span class="post-title">' + esc(x.title) + '</span><span>' + badges + '</span>';
     var open = '<li' + (x.id ? ' id="' + esc(x.id) + '"' : '') + (x.sharePath ? ' class="has-share"' : '') + '>', tail = shareBtn(x) + '</li>';
-    if (x.link) return open + '<a class="post-row" href="' + esc(link(x.link)) + '"' + (/^https?:|\.pdf$/i.test(x.link) ? ' target="_blank" rel="noopener"' : '') + '>' + head + '</a>' + tail;
+    if (x.link) return open + '<a class="post-row" href="' + esc(link(x.link)) + '"' + (/^https?:|\.pdf$/i.test(x.link) ? ' target="_blank" rel="noopener"' : '') + (x.bm ? ' data-bm="1" data-vt="' + esc(x.title) + '"' : '') + '>' + head + '</a>' + tail;   // x.bm = 주보 PDF: 누르면 새 창이 아니라 이 페이지 위 팝업(setupBulletinModal)에서 열림
     if (x.body || media || x.parts) return open + '<details><summary class="post-row">' + head + '</summary><div class="post-body">' + (x.parts ? partsHtml(x) : (x.body ? rich(x.body) : '')) + media + '</div></details>' + tail;
     return open + '<div class="post-row">' + head + '</div>' + tail;
   }
@@ -607,6 +607,10 @@
       el.innerHTML = '<div class="bulletin-card bulletin-card--wide"><div class="bc-info"><span class="eyebrow">이번 주 주보</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p>' +
         '<div class="bc-actions">' + btn + '<a class="btn btn--ghost-light" href="' + esc(link('news/bulletin.html')) + '">지난 주보 더보기 &rarr;</a></div></div>' +
         (viewer ? '<div class="bc-view">' + viewer + '</div>' : '') + '</div>';
+    } else if (el.getAttribute('data-variant') === 'xl') {   // 주보 페이지(데스크톱): 제목·버튼은 위 한 줄, 쪽 그림은 아래로 넓고 크게
+      el.innerHTML = '<div class="bulletin-card bulletin-card--xl"><div class="bc-top"><div class="bc-info"><span class="eyebrow">이번 주 주보</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p></div>' +
+        '<div class="bc-actions">' + btn + '<a class="btn btn--ghost-light" href="#bulletin-years">지난 주보 보기 &darr;</a></div></div>' +
+        (viewer ? '<div class="bc-view">' + viewer + '</div>' : '') + '</div>';
     } else {
       el.innerHTML = '<div class="bulletin-card"><span class="eyebrow">이번 주 주보</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p>' + viewer + btn +
         '<p style="margin:16px 0 0"><a href="' + esc(link('news/bulletin.html')) + '" style="color:#fff;text-decoration:underline">지난 주보 보기</a></p></div>';
@@ -638,7 +642,8 @@
           var slides = [];
           for (var i = 1; i <= n; i++) {
             var a = document.createElement('a'); a.className = 'bl-page'; a.href = url + '#page=' + i; a.target = '_blank'; a.rel = 'noopener';
-            a.setAttribute('aria-label', title + ' ' + i + '쪽 (누르면 PDF가 열립니다)');
+            a.setAttribute('data-bm', '1'); a.setAttribute('data-page', i); a.setAttribute('data-vt', title);   // 누르면 팝업(setupBulletinModal)으로 그 쪽부터 열림 (Ctrl·⌘·Shift 클릭은 PDF 새 탭)
+            a.setAttribute('aria-label', title + ' ' + i + '쪽 (누르면 주보가 크게 열립니다)');
             a.innerHTML = '<canvas></canvas><span class="bl-num">' + i + '</span>';
             track.appendChild(a); slides.push(a);
           }
@@ -663,11 +668,108 @@
     }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '300px' });
-      io.observe(box.parentNode);
+      io.observe(box.closest('.bulletin-card') || box.parentNode);   // 보이기 전에는 쪽 그림 칸의 높이가 0 이라 카드 전체를 지켜봅니다
     } else start();
   }
+  /* ---- 주보 팝업 ----
+     주보 목록의 PDF 주보(a[data-bm])나 쪽 미리보기 그림을 누르면, 다른 창으로 넘어가지 않고 이 페이지 위 팝업에서 바로 봅니다.
+     PDF 의 쪽을 위에서 아래로 이어 그려 스크롤해 보고, 위쪽 "이전 쪽·다음 쪽", "내려받기", "닫기"(Esc·바깥 누르기)가 있습니다.
+     (Ctrl·⌘·Shift 를 누른 채 누르거나 가운데 버튼은 평소처럼 PDF 가 새 탭으로 열립니다. pdf.js 를 못 불러오면 PDF 새 탭 링크를 보여 줍니다.) */
+  function setupBulletinModal() {
+    var box = null, scroller, titleEl, countEl, dlEl, prevB, nextB, closeB, opener = null, token = 0, pageEls = [], curUrl = '';
+    function build() {
+      box = document.createElement('div');
+      box.className = 'bm'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '주보 보기');
+      box.innerHTML = '<div class="bm__panel"><div class="bm__bar"><strong class="bm__title"></strong>' +
+        '<div class="bm__tools"><button type="button" class="bm__btn" data-bm-step="-1" aria-label="이전 쪽"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>' +
+        '<span class="bm__count" aria-live="polite"></span>' +
+        '<button type="button" class="bm__btn" data-bm-step="1" aria-label="다음 쪽"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>' +
+        '<a class="btn btn--light btn--sm bm__dl" download>' + ico('download') + ' 내려받기</a>' +
+        '<button type="button" class="bm__close" aria-label="닫기">' + ico('close') + '</button></div></div>' +
+        '<div class="bm__scroll" tabindex="0" aria-label="주보 (위아래로 넘겨 보세요)"></div></div>';
+      document.body.appendChild(box);
+      scroller = $('.bm__scroll', box); titleEl = $('.bm__title', box); countEl = $('.bm__count', box); dlEl = $('.bm__dl', box);
+      prevB = $('[data-bm-step="-1"]', box); nextB = $('[data-bm-step="1"]', box); closeB = $('.bm__close', box);
+      box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('.bm__close')) close(); });
+      $$('[data-bm-step]', box).forEach(function (b) { b.addEventListener('click', function () { go(current() + (+b.getAttribute('data-bm-step'))); }); });
+      var tUpd = 0;
+      scroller.addEventListener('scroll', function () { clearTimeout(tUpd); tUpd = setTimeout(upd, 60); }, { passive: true });   // 스크롤이 멈추면 "n / N" 갱신
+      document.addEventListener('keydown', function (e) {
+        if (box.hidden) return;
+        if (e.key === 'Escape') { close(); return; }
+        if (e.key === 'Tab') { var f = $$('button, a[href], [tabindex="0"]', box).filter(function (x) { return !x.disabled && x.offsetParent !== null; }); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } return; }
+        if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowLeft') go(current() - 1); else if (e.key === 'ArrowRight') go(current() + 1);
+      });
+      document.addEventListener('kosin:video-open', close);
+    }
+    function current() {                                   // 지금 가장 많이 보이는 쪽 (0부터)
+      var mid = scroller.scrollTop + scroller.clientHeight * 0.35, idx = 0;
+      pageEls.forEach(function (p, i) { if (p.offsetTop <= mid) idx = i; });
+      return idx;
+    }
+    function upd() {
+      if (!pageEls.length) { countEl.textContent = ''; return; }
+      var i = current(); countEl.textContent = (i + 1) + ' / ' + pageEls.length;
+      prevB.disabled = i <= 0; nextB.disabled = i >= pageEls.length - 1;
+    }
+    function go(i, instant) {
+      i = Math.max(0, Math.min(pageEls.length - 1, i)); if (!pageEls[i]) return;
+      var calm = instant || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      scroller.scrollTo({ top: Math.max(0, pageEls[i].offsetTop - 6), behavior: calm ? 'auto' : 'smooth' });
+      countEl.textContent = (i + 1) + ' / ' + pageEls.length; prevB.disabled = i <= 0; nextB.disabled = i >= pageEls.length - 1;   // 번호는 바로 갱신 (스크롤이 끝나면 upd 가 다시 맞춥니다)
+      setTimeout(upd, 700);
+    }
+    function close() {
+      if (!box || box.hidden) return;
+      box.hidden = true; token++; scroller.innerHTML = ''; pageEls = []; document.documentElement.classList.remove('bm-open');
+      if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    function fail(msg) {
+      scroller.innerHTML = '<p class="bm__msg">' + esc(msg) + ' <a href="' + esc(curUrl) + '" target="_blank" rel="noopener">PDF를 새 창으로 열기</a></p>';
+    }
+    function open(url, title, page, trigger) {
+      if (!box) build();
+      opener = trigger || null; curUrl = url; var my = ++token;
+      document.dispatchEvent(new CustomEvent('kosin:video-open'));   // 안내·찬양 팝업이 떠 있으면 닫습니다
+      url = String(url).replace(/#.*$/, '');   // 쪽 표시(#page=4)는 내려받기·불러오기 주소에서 뺍니다
+      curUrl = url; titleEl.textContent = title || '주보'; dlEl.href = url; countEl.textContent = ''; pageEls = []; prevB.disabled = nextB.disabled = true;
+      scroller.innerHTML = '<p class="bm__msg">주보를 불러오는 중입니다…</p>'; scroller.scrollTop = 0;
+      box.hidden = false; document.documentElement.classList.add('bm-open'); closeB.focus({ preventScroll: true });
+      loadPdfJs(function (lib) {
+        if (my !== token) return;
+        if (!lib) { fail('주보를 이 화면에서 열지 못했습니다.'); return; }
+        lib.getDocument(url).promise.then(function (pdf) {
+          if (my !== token) return;
+          var n = pdf.numPages; scroller.innerHTML = ''; pageEls = [];
+          for (var i = 1; i <= n; i++) { var d = document.createElement('div'); d.className = 'bm__page'; d.setAttribute('data-p', i); d.innerHTML = '<canvas></canvas><span class="bm__num">' + i + '</span>'; scroller.appendChild(d); pageEls.push(d); }
+          var want = Math.max(1, Math.min(n, page || 1)), order = [], k;
+          order.push(want); for (k = want + 1; k <= n; k++) order.push(k); for (k = 1; k < want; k++) order.push(k);   // 눌렀던 쪽부터 그립니다
+          (function draw(j) {
+            if (j >= order.length || my !== token) return;
+            var pn = order[j];
+            pdf.getPage(pn).then(function (pg) {
+              if (my !== token) return;
+              var el = pageEls[pn - 1], cssW = el.clientWidth || 800, base = pg.getViewport({ scale: 1 }), sc = (cssW * Math.min(2, window.devicePixelRatio || 1)) / base.width, vp = pg.getViewport({ scale: sc });
+              el.style.aspectRatio = base.width + ' / ' + base.height;
+              var cv = $('canvas', el); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+              if (j === 0) go(pn - 1, true);
+              return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+            }).then(function () { upd(); draw(j + 1); }, function () { draw(j + 1); });
+          })(0);
+          upd();
+        }).catch(function () { if (my === token) fail('주보를 이 화면에서 열지 못했습니다.'); });
+      });
+    }
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[data-bm]'); if (!a || (box && box.contains(a))) return;
+      e.preventDefault();
+      open(a.href, a.getAttribute('data-vt') || a.textContent.trim(), +a.getAttribute('data-page') || 1, a);
+    });
+  }
   R['bulletin-list'] = function (el) {
-    var items = visible(D.bulletins).sort(byDateDesc).map(function (b) { return { title: b.title, date: b.date, link: b.file, category: b.file ? '내려받기' : '준비 중', sample: b.sample }; });
+    var items = visible(D.bulletins).sort(byDateDesc).map(function (b) { return { title: b.title, date: b.date, link: b.file, category: b.file ? '바로 보기' : '준비 중', sample: b.sample, bm: !!b.file }; });
     var limit = +el.getAttribute('data-limit') || 0;   // 메인에서는 최근 몇 건만 (data-limit)
     if (limit) items = items.slice(0, limit);
     mountList(el, items, postRow, { tag: 'ul', wrapClass: 'post-list', pageSize: limit ? 0 : 12, empty: '주보를 준비하고 있습니다.' });
@@ -682,7 +784,7 @@
     var rows = {};   // 연도 → [{...postRow 항목, d, l}]
     function put(y, x) { (rows[y] = rows[y] || []).push(x); }
     visible(D.bulletins).forEach(function (b) {
-      put(String(b.date || '').slice(0, 4), { title: b.title, date: b.date, link: b.file, category: b.file ? '내려받기' : '준비 중', sample: b.sample, l: 'ko' });
+      put(String(b.date || '').slice(0, 4), { title: b.title, date: b.date, link: b.file, category: b.file ? '바로 보기' : '준비 중', sample: b.sample, l: 'ko', bm: !!b.file });
     });
     function draw(archive) {
       (archive || []).forEach(function (yr) {
@@ -1573,6 +1675,7 @@
     setupEventMore();
     setupLightbox();
     setupVideoModal();
+    setupBulletinModal();
     revealTarget();
     window.addEventListener('hashchange', revealTarget);
     document.documentElement.classList.add('is-ready');

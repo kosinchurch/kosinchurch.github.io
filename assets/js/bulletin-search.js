@@ -201,9 +201,11 @@
       base = BASE + it.f; pageUrl = function (p) { return base + '#page=' + p; }; ext = ' target="_blank" rel="noopener"';
     }
     var lang = LANG[it.l] ? ' <span class="badge badge--gold">' + LANG[it.l] + '</span>' : '';
-    return '<li class="bs-item"><div class="bs-head"><strong>' + esc(title) + lang + '</strong><a class="bs-pdf" href="' + esc(base) + '"' + ext + '>' + (it.a ? '글자로 보기' : 'PDF 열기') + '</a></div><ul class="bs-hits">' +
-      sn.map(function (p) { return '<li><a href="' + esc(pageUrl(p.page)) + '"' + ext + ' aria-label="' + esc(title) + ' ' + p.page + '쪽 열기"><span class="bs-pg">' + p.page + '쪽</span><span class="bs-sn">' + snippet(p.pg, terms) + '</span></a></li>'; }).join('') +
-      (rest.length ? '<li class="bs-rest">그 밖에 ' + rest.map(function (p) { return '<a href="' + esc(pageUrl(p.page)) + '"' + ext + '>' + p.page + '쪽</a>'; }).join(' · ') + '에서도 찾았습니다.</li>' : '') +
+    // 올해 PDF 주보는 새 창이 아니라 이 페이지 위 팝업으로 열립니다 (site.js 의 setupBulletinModal, data-bm·data-page)
+    function bm(page) { return it.a ? '' : ' data-bm="1" data-vt="' + esc(title) + '" data-page="' + (page || 1) + '"'; }
+    return '<li class="bs-item"><div class="bs-head"><strong>' + esc(title) + lang + '</strong><a class="bs-pdf" href="' + esc(base) + '"' + ext + bm(1) + '>' + (it.a ? '글자로 보기' : '바로 보기') + '</a></div><ul class="bs-hits">' +
+      sn.map(function (p) { return '<li><a href="' + esc(pageUrl(p.page)) + '"' + ext + bm(p.page) + ' aria-label="' + esc(title) + ' ' + p.page + '쪽 열기"><span class="bs-pg">' + p.page + '쪽</span><span class="bs-sn">' + snippet(p.pg, terms) + '</span></a></li>'; }).join('') +
+      (rest.length ? '<li class="bs-rest">그 밖에 ' + rest.map(function (p) { return '<a href="' + esc(pageUrl(p.page)) + '"' + ext + bm(p.page) + '>' + p.page + '쪽</a>'; }).join(' · ') + '에서도 찾았습니다.</li>' : '') +
       '</ul></li>';
   }
   function showMore() {
