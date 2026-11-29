@@ -102,8 +102,6 @@ KOSIN.events = [
   { id: 'e-2025-04-05', title: '식목일', date: '2025-04-05', category: '교회행사', photos: 9 },
   /* ---- 2026년 (옛 홈페이지 "교회행사" 게시판에서 2026-11 옮김) ----
      videos : 유튜브 영상 ID (영상 썸네일을 누르면 유튜브에서 열림) / photos : 사진 장수 (assets/img/events/<id>_001.jpg …) */
-  { id: 'e-2026-11-22', title: '고신교회 1일부흥회 기도제목 (11월 22일)', date: '2026-11-22', category: '교회행사', photos: 1, layout: 'doc',
-    body: '<p>주제 : 너희는 그리스도의 것이니라 (고전 3:16-23)<br>강사 : 서창원 목사</p><p>사진을 누르면 크게 볼 수 있습니다.</p>' },
   { id: 'e-2026-10-09', title: '네팔 구호를 위한 선교바자회 (10월 9~10일)', date: '2026-10-09', category: '교회행사', videos: ['RjU42R8dIz4', 'hqn7XmvCG-k'] },
   { id: 'e-2026-10-04', title: '전교인 가을소풍 (구덕꽃마을 공원)', date: '2026-10-04', category: '교회행사', videos: ['ccVevJk-yB8'] },
   { id: 'e-2026-06-28', title: '강송자, 윤상홍 선교관 개관식', date: '2026-06-28', category: '교회행사', videos: ['ShcjJwNkLm4'] },
