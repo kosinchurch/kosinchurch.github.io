@@ -188,7 +188,7 @@
           (c.email ? '<p>이메일 <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></p>' : '') + '</address>' +
           '<p style="margin-top:12px"><a href="' + m.kakao + '" target="_blank" rel="noopener">카카오맵</a> · <a href="' + m.naver + '" target="_blank" rel="noopener">네이버지도</a> · <a href="' + m.google + '" target="_blank" rel="noopener">구글지도</a>' + (m.roadview ? ' · <a href="' + esc(m.roadview) + '" target="_blank" rel="noopener">로드뷰</a>' : '') + '</p></div>' +
         '<div><h3>바로가기</h3><ul class="footer-links">' + items.map(function (it) { return '<li><a href="' + esc(link(it.url)) + '">' + esc(it.label) + '</a></li>'; }).join('') + '</ul></div>' +
-        '<div><h3>안내</h3><ul class="footer-links"><li><a href="' + esc(link('worship/guide.html')) + '">예배안내</a></li><li><a href="' + esc(link('about/location.html')) + '">오시는 길</a></li><li><a href="' + esc(link('contact/index.html')) + '">문의하기</a></li><li><a href="' + esc(link('privacy.html')) + '">개인정보처리방침</a></li>' +
+        '<div><h3>안내</h3><ul class="footer-links"><li><a href="' + esc(link('worship/guide.html')) + '">예배안내</a></li><li><a href="' + esc(link('about/location.html')) + '">오시는 길</a></li><li><a href="' + esc(link('app.html')) + '">앱으로 설치하기</a></li><li><a href="' + esc(link('contact/index.html')) + '">문의하기</a></li><li><a href="' + esc(link('privacy.html')) + '">개인정보처리방침</a></li>' +
           (c.interpreter && c.interpreter.enabled !== false && /^https:\/\//.test(c.interpreter.url || '') ? '<li><a href="' + esc(c.interpreter.url) + '" target="_blank" rel="noopener">실시간 통역(라이브)</a></li>' : '') +
           (c.youtube ? '<li><a href="' + esc(c.youtube) + '" target="_blank" rel="noopener">유튜브 채널</a></li>' : '') + '</ul></div>' +
       '</div><div class="footer-bottom"><span>&copy; ' + new Date().getFullYear() + ' ' + esc(c.name) + '. All rights reserved.</span><span>' + esc(c.denomination || '') + ' ' + esc(c.name) + '</span></div></div></footer>' +
@@ -1687,6 +1687,12 @@
     revealTarget();
     window.addEventListener('hashchange', revealTarget);
     document.documentElement.classList.add('is-ready');
+  }
+
+  /* 홈 화면에 설치하는 앱(PWA)의 서비스워커 등록. sw.js 는 사이트 맨 위(루트)에 있고, 하는 일은 그 파일 첫머리 설명에 있습니다.
+     등록에 실패해도(오래된 브라우저, 주소가 https 가 아닌 경우 등) 사이트는 평소처럼 동작합니다. */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { try { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); } catch (e) {} });
   }
 
   /* 이 페이지가 site.js 를 "?v=버전" 으로 불러왔다면, 자료 파일(data/*.js)도 같은 버전으로 불러옵니다
