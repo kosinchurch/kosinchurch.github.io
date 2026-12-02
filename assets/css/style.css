@@ -773,6 +773,17 @@ summary.post-row::-webkit-details-marker { display: none; }
 .vm__close { position: absolute; top: -48px; right: 0; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .18); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .vm__close:hover, .vm__close:focus-visible { background: rgba(255, 255, 255, .34); }
 .vm__close .ico { width: 22px; height: 22px; }
+/* 영상 팝업에 악보가 같이 뜰 때(찬송가 듣기): 좁은 화면은 영상 아래로, 넓은 화면은 영상 옆으로 */
+.vm.has-score { align-items: flex-start; overflow-y: auto; }
+.vm__score { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.vm__score[hidden] { display: none; }
+.vm__score img { display: block; width: 100%; height: auto; }
+@media (min-width: 1080px) {
+  .vm.has-score .vm__panel { width: min(1200px, 100%); grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto; column-gap: 20px; align-items: start; }
+  .vm.has-score .vm__frame { grid-column: 1; grid-row: 1; }
+  .vm.has-score .vm__bar { grid-column: 1; grid-row: 2; }
+  .vm.has-score .vm__score { grid-column: 2; grid-row: 1 / span 2; max-height: calc(100vh - 84px); overflow-y: auto; }
+}
 html.vm-open { overflow: hidden; }
 
 /* 주보 팝업 (주보 목록·쪽 그림을 누르면 이 페이지 위에서 PDF 를 바로 봅니다) */

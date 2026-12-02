@@ -46,3 +46,21 @@
   .hy-row { grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 8px; padding: 12px 12px; }
   .hy-t { font-size: 1.05rem; }
 }
+
+/* 영상 팝업 옆(좁은 화면은 아래)에 뜨는 가사 (site.js 의 .vm__lyr 안) */
+.lyr { --lyr-fs: 1.35rem; color: var(--c-ink); }
+.lyr__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--c-line); }
+.lyr__head strong { font-family: var(--f-serif); font-size: 1.2rem; line-height: 1.4; color: var(--c-primary-deep); }
+.lyr__size { display: flex; gap: 6px; flex: none; }
+.lyr__size button { min-width: 48px; height: 38px; border-radius: 999px; border: 1px solid var(--c-line); background: #fff; color: var(--c-primary); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.lyr__size button:hover, .lyr__size button:focus-visible { border-color: var(--c-gold); background: var(--c-beige); }
+.lyr__b { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; }
+.lyr__b--plain { grid-template-columns: minmax(0, 1fr); }
+.lyr__b + .lyr__b { border-top: 1px dashed var(--c-line); }
+.lyr__n { align-self: start; margin-top: .45em; padding: 2px 0; border-radius: 999px; background: var(--c-primary-soft); color: var(--c-primary); text-align: center; font-size: .82rem; font-weight: 700; }
+.lyr__n--ref { background: var(--c-beige); color: var(--c-gold-text); }
+.lyr__b > p { margin: 0; font-size: var(--lyr-fs); line-height: 1.85; word-break: keep-all; overflow-wrap: anywhere; }
+.lyr__b--ref > p { color: var(--c-primary-deep); font-weight: 500; }
+.lyr__ref { display: inline-block; margin-right: 4px; padding: 0 8px; border-radius: 999px; background: var(--c-beige); color: var(--c-gold-text); font-size: .8em; font-weight: 700; }
+.lyr__credit { margin: 8px 0 0; font-size: .8rem; color: var(--c-muted); }
+@media (max-width: 560px) { .lyr__b { grid-template-columns: 2.9em minmax(0, 1fr); gap: 4px 8px; } .lyr__head strong { font-size: 1.1rem; } }
