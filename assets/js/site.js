@@ -1438,6 +1438,33 @@
     });
   };
 
+  /* ---- 홈 팝업 순서 정리: 팝업은 한 번에 하나만 뜹니다 ----
+     통역 안내(1) → 말씀과 찬양(2) → 앱 설치(3) → 찬양 듣기(9) 순서이고, 앞 팝업이 닫힌 뒤 0.6초 쉬었다가 다음 팝업이 뜹니다.
+     영상을 틀면 남은 팝업은 모두 취소합니다. 새 팝업을 만들 때는 popupAdd(순서, 여는 함수) 로 줄을 세우고, 닫을 때 popupDone(그 항목) 을 부르세요. */
+  var PQ = { list: [], cur: null, timer: 0, first: 700, gap: 600 };
+  function popupKick(ms) { clearTimeout(PQ.timer); PQ.timer = setTimeout(popupNext, ms); }
+  function popupNext() {
+    if (PQ.cur) return;
+    var it = PQ.list.shift(); if (!it) return;
+    PQ.cur = it; it.open();
+  }
+  function popupAdd(rank, open) {
+    var it = { r: rank, open: open };
+    PQ.list.push(it); PQ.list.sort(function (a, b) { return a.r - b.r; });
+    popupKick(PQ.first); return it;
+  }
+  function popupDone(it) { if (!it || PQ.cur !== it) return; PQ.cur = null; popupKick(PQ.gap); }
+  document.addEventListener('kosin:video-open', function () { PQ.list.length = 0; clearTimeout(PQ.timer); });
+
+  /* ---- 앱 설치(홈 화면에 추가) 도우미: 휴대폰 종류 알아내기, 크롬이 알려 주는 "설치 가능" 신호 붙잡기 ---- */
+  function appEnv() {
+    var ua = navigator.userAgent || '', sa = false;
+    try { sa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) {}
+    return { ios: /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android: /Android/i.test(ua), kakao: /KAKAOTALK/i.test(ua), standalone: sa };
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); D._installEvt = e; document.dispatchEvent(new CustomEvent('kosin:install-ready')); });
+  window.addEventListener('appinstalled', function () { D._installEvt = null; try { localStorage.setItem('kosin-app-done', '1'); } catch (e) {} document.dispatchEvent(new CustomEvent('kosin:install-done')); });
+
   /* 찬양 듣기: 왼쪽 아래 버튼을 눌러야 유튜브 영상이 재생됩니다 (data/music.js). 닫으면 음악도 꺼집니다. */
   R['music-player'] = function (el) {
     var m = D.music || {}, tracks = (m.tracks || []).filter(function (t) { return t && /^[\w-]{11}$/.test(t.id || ''); });
@@ -1484,13 +1511,11 @@
     try { skipToday = localStorage.getItem('kosin-music-skip') === new Date().toDateString(); seen = sessionStorage.getItem('kosin-music-seen') === '1'; } catch (e) {}
     /* data-auto="off" 를 단 곳(예: 성경 타자)에서는 저절로 뜨는 팝업 없이 "찬양 듣기" 버튼만 보여 줍니다 */
     if (m.autoOpen !== false && el.getAttribute('data-auto') !== 'off' && !skipToday && !seen) {
-      setTimeout(function () {
+      // 맨 마지막 순서: 앞의 안내 팝업(통역·말씀과 찬양·앱 설치)이 모두 닫힌 뒤에 뜹니다 (위의 "홈 팝업 순서 정리" 참고)
+      popupAdd(9, function () {
         if (isOpen) return;
-        function openIt() { if (isOpen) return; setOpen(true, true); try { sessionStorage.setItem('kosin-music-seen', '1'); } catch (e) {} }
-        // 실시간 통역 안내·성경 타자 안내 팝업이 떠 있으면(또는 뜰 차례면) 겹치지 않게, 그 팝업들을 모두 닫은 뒤에 찬양 팝업을 띄웁니다
-        if (D._noticeOpen) { (function wait() { document.addEventListener('kosin:notice-closed', function () { setTimeout(function () { if (D._noticeOpen) wait(); else openIt(); }, 350); }, { once: true }); })(); return; }
-        openIt();
-      }, 900);
+        setOpen(true, true); try { sessionStorage.setItem('kosin-music-seen', '1'); } catch (e) {}
+      });
     }
   };
 
@@ -1499,7 +1524,7 @@
   R['live-notice'] = function (el) {
     var cfg = church().interpreter || {};
     if (cfg.enabled === false || !/^https:\/\//.test(cfg.url || '')) return;
-    var ch = cfg.channel || '', skip = false, seen = false, prev = null;
+    var ch = cfg.channel || '', skip = false, seen = false, prev = null, me = null;
     var when = cfg.when === undefined ? '주일 낮 · 오후 예배' : String(cfg.when || '');   // 제공 시간 안내(비우면 안내 띠가 사라집니다)
     try { skip = localStorage.getItem('kosin-live-skip') === new Date().toDateString(); seen = sessionStorage.getItem('kosin-live-seen') === '1'; } catch (e) {}
     el.innerHTML = '<div class="ln" hidden role="dialog" aria-modal="true" aria-labelledby="ln-title"><div class="ln__panel">' +
@@ -1528,9 +1553,9 @@
     }
     function close() {
       if (box.hidden) return;
-      box.hidden = true; document.documentElement.classList.remove('ln-open'); D._noticeOpen = false;
+      box.hidden = true; document.documentElement.classList.remove('ln-open');
       if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) {} }
-      document.dispatchEvent(new CustomEvent('kosin:notice-closed'));
+      popupDone(me);
     }
     box.addEventListener('click', function (e) { if (e.target === box) close(); });
     $('.ln__x', el).addEventListener('click', close); $('.ln__close', el).addEventListener('click', close);
@@ -1548,7 +1573,7 @@
       if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
     });
     document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
-    if (cfg.autoOpen !== false && !skip && !seen) { D._noticeOpen = true; setTimeout(open, 450); }
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(1, open);
   };
 
   /* "말씀과 찬양" 안내 팝업 (홈): 성경 읽기·통독·타자와 찬송가 듣기를 소개합니다. (예전 이름 "성경 타자 안내" — 설정 이름은 그대로 typingNotice)
@@ -1558,7 +1583,7 @@
   R['typing-notice'] = function (el) {
     var cfg = church().typingNotice || {};
     if (cfg.enabled === false) return;
-    var skip = false, seen = false, prev = null, n = 0;
+    var skip = false, seen = false, prev = null, n = 0, me = null;
     try { skip = localStorage.getItem('kosin-typing-skip') === new Date().toDateString(); seen = sessionStorage.getItem('kosin-typing-seen') === '1'; } catch (e) {}
     var VERSE = cfg.verse || '기쁨으로 여호와를 섬기며 노래하면서 그 앞에 나아갈찌어다', REF = cfg.verseRef || '시편 100:2 · 개역한글';
     var verseHtml = VERSE.split(' ').map(function (w) {
@@ -1595,9 +1620,9 @@
     }
     function close() {
       if (box.hidden) return;
-      box.hidden = true; document.documentElement.classList.remove('tn-open'); D._noticeOpen = false;
+      box.hidden = true; document.documentElement.classList.remove('tn-open');
       if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) {} }
-      document.dispatchEvent(new CustomEvent('kosin:notice-closed'));
+      popupDone(me);
     }
     box.addEventListener('click', function (e) { if (e.target === box) close(); });
     $('.tn__x', el).addEventListener('click', close); $('.tn__close', el).addEventListener('click', close);
@@ -1608,11 +1633,85 @@
       if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
     });
     document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
-    if (cfg.autoOpen !== false && !skip && !seen) {
-      // 통역 안내 팝업이 먼저 뜨는 중이면 그것을 닫은 뒤에, 아니면 곧바로 띄웁니다. 그 동안 D._noticeOpen 을 켜 두어 찬양 팝업이 기다리게 합니다
-      if (D._noticeOpen) document.addEventListener('kosin:notice-closed', function () { D._noticeOpen = true; setTimeout(open, 350); }, { once: true });
-      else { D._noticeOpen = true; setTimeout(open, 450); }
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(2, open);   // 통역 안내(1) 다음, 앱 설치(3)·찬양(9)보다 먼저
+  };
+
+  /* "고신교회 앱 설치" 안내 팝업 (홈): 홈 화면에 앱처럼 설치하는 방법을 쉬운 말로 알려 줍니다. 그림이 있는 자세한 안내는 app.html.
+     이미 앱으로 열려 있으면 뜨지 않습니다. 같은 방문 중에는 다시 뜨지 않고, "오늘 하루 열지 않기"를 누르면 그날은 뜨지 않으며,
+     "이미 설치했어요"를 누르면 이 기기에서는 다시 뜨지 않습니다. (끄려면 data/church.js 에 appNotice: { enabled: false } 를 적습니다)
+     통역 안내(1)·말씀과 찬양(2) 다음, 찬양 듣기(9)보다 먼저 뜹니다. */
+  R['app-notice'] = function (el) {
+    var cfg = church().appNotice || {};
+    if (cfg.enabled === false) return;
+    var env = appEnv(); if (env.standalone) return;
+    var skip = false, seen = false, done = false, prev = null, me = null;
+    try { skip = localStorage.getItem('kosin-app-skip') === new Date().toDateString(); done = localStorage.getItem('kosin-app-done') === '1'; seen = sessionStorage.getItem('kosin-app-seen') === '1'; } catch (e) {}
+    if (done) return;
+    var SHARE = '<svg class="an__share" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3v11M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var phone = env.ios || env.android;
+    el.innerHTML = '<div class="an" hidden role="dialog" aria-modal="true" aria-labelledby="an-title"><div class="an__panel">' +
+      '<button type="button" class="an__x" aria-label="닫기">&times;</button>' +
+      '<div class="an__top"><img class="an__icon" src="' + esc(link('assets/icons/icon-192.png')) + '" width="60" height="60" alt="">' +
+        '<div><span class="an__eyebrow">무료 · 스토어 가입 필요 없음</span><h2 id="an-title">고신교회 앱 설치</h2></div></div>' +
+      '<div class="an__body">' +
+        '<p class="an__lead">앱스토어에서 따로 받지 않으셔도 됩니다. 지금 보고 계신 이 화면에서 <strong>홈 화면에 설치</strong>해 두시면, 아이콘만 눌러 바로 열 수 있어요.</p>' +
+        '<button type="button" class="btn btn--primary an__install" hidden>지금 바로 설치하기</button>' +
+        (phone ? '' : '<p class="an__note">지금은 컴퓨터로 보고 계시네요. 휴대폰의 인터넷 창에서 <b>kosinchurch.com</b> 을 열어 아래 순서대로 해 보세요.</p>') +
+        (env.kakao ? '<p class="an__note an__note--warn">지금은 <b>카카오톡 안</b>에서 열려 있어요. 화면 오른쪽 아래(또는 위)의 <b>⋯</b>를 누르고 <b>“다른 브라우저로 열기”</b>(아이폰은 <b>“Safari로 열기”</b>)를 누른 뒤, 아래 순서를 따라 해 주세요.</p>' : '') +
+        '<div class="an__tabs" role="tablist" aria-label="휴대폰 종류"><button type="button" role="tab" data-d="android">안드로이드</button><button type="button" role="tab" data-d="ios">아이폰</button></div>' +
+        '<ol class="an__steps" data-d="android">' +
+          '<li><b>크롬</b> 앱 오른쪽 위의 <b>⋮</b> (점 세 개)를 누르세요.</li>' +
+          '<li><b>“홈 화면에 추가”</b> 또는 <b>“앱 설치”</b>를 누르세요.</li>' +
+          '<li><b>“설치”</b>를 누르면 홈 화면에 <b>고신교회 아이콘</b>이 생겨요.</li></ol>' +
+        '<ol class="an__steps" data-d="ios" hidden>' +
+          '<li><b>사파리</b> 화면의 <b>공유 버튼</b> ' + SHARE + ' (네모에서 화살표가 나온 모양)을 누르세요.</li>' +
+          '<li>메뉴를 위로 올려 <b>“홈 화면에 추가”</b>를 누르세요.</li>' +
+          '<li>오른쪽 위 <b>“추가”</b>를 누르면 끝이에요. 홈 화면에 <b>고신교회 아이콘</b>이 생겨요.</li></ol>' +
+        '<a class="btn btn--outline an__more" href="' + esc(link('app.html')) + '">그림과 함께 자세히 보기</a>' +
+        '<div class="an__foot"><button type="button" class="an__skip">오늘 하루 열지 않기</button><button type="button" class="an__done">이미 설치했어요</button><button type="button" class="an__close">닫기</button></div>' +
+      '</div></div></div>';
+    var box = $('.an', el), panel = $('.an__panel', el), inst = $('.an__install', el), tabs = $$('.an__tabs button', el), lists = $$('.an__steps', el);
+    function tab(d) {
+      tabs.forEach(function (b) { var on = b.getAttribute('data-d') === d; b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      lists.forEach(function (ol) { ol.hidden = ol.getAttribute('data-d') !== d; });
     }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-d')); }); });
+    tab(env.ios ? 'ios' : 'android');
+    function sync() { inst.hidden = !D._installEvt; }       // 크롬이 "설치 가능"이라고 알려 줄 때만 큰 설치 버튼을 보여 줍니다
+    document.addEventListener('kosin:install-ready', sync);
+    function focusables() { return $$('button, a[href]', panel).filter(function (x) { return !x.disabled && x.offsetParent !== null; }); }
+    function open() {
+      if (!box.hidden) return;
+      prev = document.activeElement; box.hidden = false; document.documentElement.classList.add('an-open');
+      try { sessionStorage.setItem('kosin-app-seen', '1'); } catch (e) {}
+      sync();
+      var go = inst.hidden ? $('.an__more', el) : inst; if (go) go.focus({ preventScroll: true });
+    }
+    function close() {
+      if (box.hidden) return;
+      box.hidden = true; document.documentElement.classList.remove('an-open');
+      if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) {} }
+      popupDone(me);
+    }
+    inst.addEventListener('click', function () {
+      var ev = D._installEvt; if (!ev) return; D._installEvt = null; inst.hidden = true;
+      try {
+        ev.prompt();
+        if (ev.userChoice && ev.userChoice.then) ev.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { try { localStorage.setItem('kosin-app-done', '1'); } catch (e) {} close(); } });
+      } catch (e) {}
+    });
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    $('.an__x', el).addEventListener('click', close); $('.an__close', el).addEventListener('click', close);
+    $('.an__skip', el).addEventListener('click', function () { try { localStorage.setItem('kosin-app-skip', new Date().toDateString()); } catch (e) {} close(); });
+    $('.an__done', el).addEventListener('click', function () { try { localStorage.setItem('kosin-app-done', '1'); } catch (e) {} close(); });
+    document.addEventListener('kosin:install-done', close);
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+    });
+    document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(3, open);
   };
 
   /* ---------------------------------------------------------------- 시작 */
