@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인터넷 연결 없음 | 고신교회</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<style>
+  /* 인터넷이 끊겼을 때 앱이 보여 주는 화면입니다. 다른 파일을 불러오지 않도록 스타일을 이 안에 모두 넣었습니다. */
+  html, body { margin: 0; min-height: 100%; }
+  body { display: grid; place-items: center; min-height: 100vh; padding: 24px; box-sizing: border-box; background: #f7f0e4; color: #2a1d22; font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; line-height: 1.7; text-align: center; }
+  main { width: 100%; max-width: 420px; padding: 32px 24px 28px; background: #fff; border-top: 4px solid #801237; border-radius: 12px; box-shadow: 0 6px 24px rgba(61, 13, 31, .12); }
+  img { width: 88px; height: 88px; border-radius: 20px; }
+  h1 { margin: 14px 0 6px; font-size: 1.45rem; color: #3d0d1f; }
+  p { margin: 0 0 10px; font-size: 1.1rem; }
+  .btn { display: block; box-sizing: border-box; width: 100%; min-height: 54px; margin-top: 12px; padding: 14px 16px; border: 0; border-radius: 10px; font: inherit; font-size: 1.15rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btn--main { background: #801237; color: #fff; }
+  .btn--sub { background: #fff; color: #801237; border: 2px solid #801237; }
+  .btn:focus-visible { outline: 3px solid #b8893b; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/assets/icons/icon-192.png" alt="고신교회">
+  <h1>인터넷에 연결되어 있지 않습니다</h1>
+  <p>와이파이나 데이터를 켠 뒤 다시 눌러 주세요.</p>
+  <button type="button" class="btn btn--main" onclick="location.reload()">다시 불러오기</button>
+  <a class="btn btn--sub" href="tel:0518952251">교회에 전화하기 051-895-2251</a>
+</main>
+</body>
+</html>

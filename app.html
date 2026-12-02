@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱으로 설치하기 | 고신교회 | 부산 사상구 주례동</title>
+<meta name="description" content="고신교회 홈페이지를 휴대폰 홈 화면에 앱처럼 두는 방법. 무료이고 1분이면 됩니다. 안드로이드와 아이폰 설치 방법을 안내합니다.">
+<meta property="og:site_name" content="고신교회">
+<meta property="og:image" content="https://www.kosinchurch.com/assets/img/og-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="고신교회">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<!-- ?v=… 는 버전 표시입니다 (CSS·JS 를 고친 뒤 새 값으로 바꿔 올리면 휴대폰이 예전 파일을 붙들지 않습니다) -->
+<link rel="stylesheet" href="assets/css/tokens.css?v=20261123b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261202a">
+<link rel="stylesheet" href="assets/css/app.css?v=20261202b">
+<script src="assets/js/site.js?v=20261202b" defer></script>
+<script src="assets/js/app.js?v=20261202b" defer></script>
+</head>
+<body data-root="./">
+<div id="site-header"></div>
+<main id="main">
+  <div data-render="page-hero" data-title="앱으로 설치하기" data-lead="고신교회를 휴대폰 첫 화면에 두고, 아이콘만 누르면 바로 열리게 해 보세요."></div>
+  <section class="section">
+    <div class="container">
+      <!-- 이 화면의 버튼·안내 표시는 assets/js/app.js 가 휴대폰 종류에 맞게 바꿉니다. 자바스크립트가 꺼져 있어도 아래 방법은 그대로 보입니다. -->
+      <div class="app" id="app" data-device="">
+
+        <div class="app-hero">
+          <img class="app-hero__icon" src="assets/icons/icon-192.png" width="96" height="96" alt="고신교회 앱 아이콘">
+          <div class="app-hero__body">
+            <h2>고신교회 앱</h2>
+            <p>무료 · 1분이면 설치 · 앱스토어 가입이 필요 없습니다</p>
+            <p class="app-hero__lead">주보, 설교, 성경 읽기, 찬송가 듣기를 아이콘 하나로 바로 열 수 있습니다.</p>
+            <div class="app-cta">
+              <button type="button" class="app-btn" id="app-install-btn" hidden>홈 화면에 설치하기</button>
+              <p class="app-state" id="app-state" role="status" aria-live="polite" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-note" id="app-kakao" hidden>
+          <strong>카카오톡 안에서 열려 있습니다.</strong> 카카오톡 안에서는 설치할 수 없습니다. 화면 오른쪽 아래(또는 위) <b>⋯</b> 를 누르고 <b>“다른 브라우저로 열기”</b> 또는 <b>“Safari로 열기”</b> 를 눌러 주세요.
+        </div>
+
+        <div class="app-grid" id="app-howto">
+          <article class="app-card" id="app-android">
+            <h2><span class="app-card__badge" hidden>내 휴대폰</span>안드로이드 (갤럭시 등)</h2>
+            <ol class="app-steps">
+              <li><b>크롬(Chrome)</b> 앱에서 이 홈페이지(<span class="app-url">kosinchurch.com</span>)를 엽니다.</li>
+              <li>화면 오른쪽 위 <b>⋮</b> (점 세 개)를 누릅니다.</li>
+              <li><b>“홈 화면에 추가”</b> 또는 <b>“앱 설치”</b>를 누르고, 이어서 <b>“설치”</b>(또는 “추가”)를 누릅니다.</li>
+              <li>홈 화면에 <b>고신교회 아이콘</b>이 생깁니다. 누르면 바로 열립니다.</li>
+            </ol>
+            <p class="app-card__tip">삼성 인터넷을 쓰신다면 오른쪽 아래 <b>≡</b> → <b>“현재 페이지 추가”</b> → <b>“홈 화면”</b> 을 누르세요.</p>
+          </article>
+
+          <article class="app-card" id="app-ios">
+            <h2><span class="app-card__badge" hidden>내 휴대폰</span>아이폰 (아이패드)</h2>
+            <ol class="app-steps">
+              <li><b>사파리(Safari)</b> 앱에서 이 홈페이지(<span class="app-url">kosinchurch.com</span>)를 엽니다.</li>
+              <li>
+                <b>공유 버튼</b>
+                <svg class="app-share" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3v11M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                (네모에서 화살표가 위로 나온 모양)를 누릅니다.
+              </li>
+              <li>메뉴를 위로 올려 <b>“홈 화면에 추가”</b>를 누릅니다.</li>
+              <li>오른쪽 위 <b>“추가”</b>를 누르면 홈 화면에 <b>고신교회 아이콘</b>이 생깁니다.</li>
+            </ol>
+            <p class="app-card__tip">공유 버튼이 안 보이면 화면 아래의 <b>⋯</b> (더보기)를 눌러 보세요. 아이폰 버전에 따라 모양이 조금 다를 수 있습니다.</p>
+          </article>
+        </div>
+
+        <section class="app-faq" aria-label="자주 묻는 질문">
+          <h2>자주 묻는 질문</h2>
+          <details>
+            <summary>돈이 드나요?</summary>
+            <p>아닙니다. 완전히 무료이고, 구글 플레이나 앱스토어 가입도 필요 없습니다.</p>
+          </details>
+          <details>
+            <summary>주보나 소식을 올리면 앱에도 바로 나오나요?</summary>
+            <p>네. 앱이 곧 이 홈페이지라서 따로 업데이트하지 않아도 새 주보와 소식이 바로 나옵니다.</p>
+          </details>
+          <details>
+            <summary>앱을 지우고 싶어요.</summary>
+            <p>홈 화면의 고신교회 아이콘을 길게 눌러 <b>“삭제”</b>(안드로이드는 “제거”, 아이폰은 “앱 제거”)를 누르면 됩니다. 지워도 홈페이지는 그대로 쓰실 수 있습니다.</p>
+          </details>
+          <details>
+            <summary>카카오 로그인은 어떻게 되나요?</summary>
+            <p>앱에서 처음 열 때 한 번 더 로그인하셔야 할 수 있습니다. 로그인하지 않아도 성경 읽기, 통독, 타자, 찬송가 듣기는 그대로 쓰실 수 있습니다.</p>
+          </details>
+          <details>
+            <summary>인터넷이 안 되면 어떻게 되나요?</summary>
+            <p>이전에 열어 보신 화면은 그대로 보입니다. 처음 여는 화면은 인터넷이 연결되어야 나옵니다.</p>
+          </details>
+        </section>
+
+        <p class="app-foot" data-tokens>설치가 잘 안 되면 교회로 전화해 주세요. 전화 {{phone}}</p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<noscript><p class="noscript-note">이 페이지는 자바스크립트가 필요합니다. 고신교회 · 전화 051-895-2251</p></noscript>
+</body>
+</html>
