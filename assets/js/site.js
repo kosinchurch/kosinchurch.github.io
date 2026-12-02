@@ -1213,22 +1213,30 @@
     var box = document.createElement('div');
     box.className = 'vm'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '영상 재생');
     box.innerHTML = '<div class="vm__panel"><button type="button" class="vm__close" aria-label="닫기">' + ico('close') + '</button>' +
-      '<div class="vm__frame"></div><div class="vm__bar"><span class="vm__title"></span><a class="btn btn--light btn--sm vm__yt" target="_blank" rel="noopener">유튜브에서 보기</a></div></div>';
+      '<div class="vm__frame"></div><div class="vm__bar"><span class="vm__title"></span><a class="btn btn--light btn--sm vm__yt" target="_blank" rel="noopener">유튜브에서 보기</a></div>' +
+      '<div class="vm__score" hidden><img alt="" hidden><div class="vm__lyr" hidden></div></div></div>';
     document.body.appendChild(box);
     var frame = $('.vm__frame', box), titleEl = $('.vm__title', box), ytBtn = $('.vm__yt', box), opener = null;
-    function open(src, ytUrl, title, isShort, trigger) {
+    var scoreBox = $('.vm__score', box), scoreImg = $('img', scoreBox), lyrBox = $('.vm__lyr', scoreBox);
+    scoreImg.addEventListener('error', function () { scoreImg.hidden = true; if (lyrBox.hidden) { scoreBox.hidden = true; box.classList.remove('has-score'); } });   // 악보 그림이 없으면 영상만 보입니다
+    /* 영상 옆(좁은 화면은 아래)에 곁들일 것: score = 악보 그림 주소(링크의 data-score), lyr = 가사 HTML(링크의 data-lyrics → KOSIN.hymnLyrics(번호), 찬송가 듣기에서 곡마다 붙습니다) */
+    function open(src, ytUrl, title, isShort, trigger, score, lyr) {
       opener = trigger || null;
       document.dispatchEvent(new CustomEvent('kosin:video-open'));   // 찬양 플레이어가 켜져 있으면 소리가 겹치지 않게 끕니다
       box.classList.toggle('is-short', !!isShort);
       frame.innerHTML = '<iframe src="' + src + '" title="' + esc(title || '영상') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
       titleEl.textContent = title || '';
       ytBtn.href = ytUrl;
+      if (score) { scoreImg.alt = (title || '') + ' 악보'; scoreImg.src = score; scoreImg.hidden = false; } else { scoreImg.hidden = true; scoreImg.removeAttribute('src'); }
+      if (lyr) { lyrBox.innerHTML = lyr; lyrBox.hidden = false; } else { lyrBox.hidden = true; lyrBox.innerHTML = ''; }
+      var side = !!(score || lyr); scoreBox.hidden = !side; box.classList.toggle('has-score', side);
+      if (side) { box.scrollTop = 0; scoreBox.scrollTop = 0; }
       box.hidden = false; document.documentElement.classList.add('vm-open');
       $('.vm__close', box).focus();
     }
     function close() {
       if (box.hidden) return;
-      box.hidden = true; frame.innerHTML = ''; document.documentElement.classList.remove('vm-open');
+      box.hidden = true; frame.innerHTML = ''; scoreImg.removeAttribute('src'); scoreImg.hidden = true; lyrBox.innerHTML = ''; lyrBox.hidden = true; scoreBox.hidden = true; box.classList.remove('has-score'); document.documentElement.classList.remove('vm-open');
       if (opener && opener.focus) { try { opener.focus(); } catch (e) {} }
     }
     box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('.vm__close')) close(); });
@@ -1247,7 +1255,7 @@
       var title = a.getAttribute('data-vt') || (t ? t.textContent.trim() : (a.getAttribute('aria-label') || '').replace(/\s*(영상 보기|·).*$/, ''));
       var tail = '?autoplay=1&rel=0&playsinline=1', base = 'https://www.youtube-nocookie.com/embed/';
       if (m) {
-        open(base + encodeURIComponent(m[2]) + tail, (m[1] === 'shorts/' ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + encodeURIComponent(m[2]), title, m[1] === 'shorts/', a);
+        open(base + encodeURIComponent(m[2]) + tail, (m[1] === 'shorts/' ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + encodeURIComponent(m[2]), title, m[1] === 'shorts/', a, a.getAttribute('data-score') || '', (a.getAttribute('data-lyrics') && window.KOSIN && KOSIN.hymnLyrics) ? KOSIN.hymnLyrics(+a.getAttribute('data-lyrics')) : '');
       } else if (pl) {
         open(base + 'videoseries?list=' + encodeURIComponent(pl[1]) + '&autoplay=1&rel=0&playsinline=1', 'https://www.youtube.com/playlist?list=' + encodeURIComponent(pl[1]), title, false, a);
       } else {
