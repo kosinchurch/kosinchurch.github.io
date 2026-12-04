@@ -14,7 +14,7 @@ window.KOSIN = window.KOSIN || {};
    (이전에 있던 "2026년 11월 15일 교회소식" 고정 글은 { id: 'n-2026-11-15', title: '2026년 11월 15일 교회소식', date: '2026-11-14', category: '교회소식', pinned: true } 였습니다.) */
 KOSIN.notices = [
   /* 담임목사님 목회연구기간(동유럽 개혁교회 탐방) 보고 — 글과 사진은 research/ 폴더 */
-  { id: 'n-2026-12-04', title: '2026 목회연구기간 보고', date: '2026-12-04', category: '교회소식', pinned: true, link: 'research/index.html' },
+  { id: 'n-2026-12-04', title: '2026 목회연구기간', date: '2026-12-04', category: '교회소식', pinned: true, link: 'research/index.html' },
 ];
 
 /* ---------- 주보 (매주 교회소식 PDF) ----------
