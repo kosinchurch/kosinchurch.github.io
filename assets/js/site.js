@@ -1270,7 +1270,8 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest('.photo-grid a[data-full]'); if (!a) return;
       e.preventDefault();
-      var group = $$('a[data-full]', a.closest('.part-photos') ? a.closest('.post-body') : a.closest('.photo-grid'));   // 글·사진이 번갈아 나오는 글은 그 글의 사진 전체를 이어서 넘겨 봅니다
+      var scope = a.closest('.part-photos') ? a.closest('.post-body') : (a.closest('.day-photos') ? a.closest('.day') : a.closest('.photo-grid'));   // 글·사진이 번갈아 나오는 글은 그 글의 사진 전체를, 날짜 카드(목회연구기간)는 그날 사진 전체를 이어서 넘겨 봅니다
+      var group = $$('a[data-full]', scope);
       lbOpen(group, group.indexOf(a), a);
     });
   }
