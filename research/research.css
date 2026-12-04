@@ -55,3 +55,20 @@
 .research ul { padding-left: 1.3em; }
 .research li { margin: 6px 0; }
 .research .note { font-size: .88rem; color: var(--c-muted); margin-top: 40px; border-top: 1px solid var(--c-line); padding-top: 12px; }
+/* 사진·영상 묶음(.seg / .vitem): 사진 또는 영상 바로 아래에, 그 순간 단체 대화방에 올린 글을 붙입니다 */
+.research .seg { margin: 18px 0; }
+.research .seg .photos { margin: 0 0 6px; }
+.research .seg blockquote { margin: 8px 0 0; }
+.research .seg + .seg { margin-top: 24px; }
+.research .photos.one { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+.research .photos.one img { height: auto; max-height: 460px; object-fit: contain; }
+.research .videos .vitem { min-width: 0; }
+.research .videos .vitem blockquote { margin: 8px 0 0; font-size: 1rem; line-height: 1.75; }
+.research .videos .vitem.vq { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); gap: 4px 16px; align-items: start; }
+.research .videos .vitem.vq blockquote { grid-column: 2; margin: 0 0 8px; }
+.research .videos .vitem.vq a.vthumb { grid-column: 1; grid-row: 1 / span 6; }
+@media (max-width: 640px) {
+  .research .videos .vitem.vq { grid-template-columns: minmax(0, 1fr); }
+  .research .videos .vitem.vq blockquote { grid-column: 1; margin: 8px 0 0; }
+  .research .videos .vitem.vq a.vthumb { grid-column: 1; grid-row: auto; max-width: 420px; }
+}
