@@ -1125,8 +1125,8 @@
     list.forEach(function (p) { var g = p.group || p.role || '섬기는 분들'; if (!map[g]) { map[g] = []; groups.push(g); } map[g].push(p); });
     el.innerHTML = groups.map(function (g) {
       return '<section class="people-group"><h2 class="group-title">' + esc(g) + '</h2><div class="people-grid">' + map[g].map(function (p) {
-        var ini = String(p.name || '').replace(/[^가-힣A-Za-z]/g, '').charAt(0) || '+';
-        return '<figure class="person"><div class="person__photo">' + (p.photo ? '<img src="' + esc(link(p.photo)) + '" alt="' + esc(p.name + ' ' + p.role) + '" loading="lazy">' : '<span aria-hidden="true">' + esc(ini) + '</span>') + '</div><figcaption><h3>' + esc(p.name) + '</h3><p>' + esc(p.role) + sampleTag(p) + '</p>' + (p.bio ? '<p class="person__bio">' + esc(p.bio) + '</p>' : '') + '</figcaption></figure>';
+        /* 사진이 없는 분은 이름 첫 글자를 넣지 않고 빈 칸으로 둡니다 (사진을 넣으면 자동으로 보입니다) */
+        return '<figure class="person"><div class="person__photo">' + (p.photo ? '<img src="' + esc(link(p.photo)) + '" alt="' + esc(p.name + ' ' + p.role) + '" loading="lazy">' : '') + '</div><figcaption><h3>' + esc(p.name) + '</h3><p>' + esc(p.role) + sampleTag(p) + '</p>' + (p.bio ? '<p class="person__bio">' + esc(p.bio) + '</p>' : '') + '</figcaption></figure>';
       }).join('') + '</div></section>';
     }).join('');
   };
