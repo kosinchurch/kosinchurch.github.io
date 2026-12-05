@@ -597,22 +597,26 @@
   };
 
   R['bulletin-card'] = function (el) {
-    var b = visible(D.bulletins).sort(byDateDesc)[0];
+    var all = visible(D.bulletins).sort(byDateDesc), b = all[0], isLatest = true, want = '';
+    if (el.getAttribute('data-variant') !== 'wide') { try { want = new URLSearchParams(location.search).get('b') || ''; } catch (e) { want = ''; } }   // 공유받은 주소(?b=2026-12-06)면 그 주 주보를 보여 줍니다
+    if (want) { var hit = all.filter(function (x) { return x.date === want; })[0]; if (hit) { b = hit; isLatest = (hit === all[0]); } }
+    var eyebrow = isLatest ? '이번 주 주보' : '주보';
     var btn = b && b.file
       ? '<a class="btn btn--light" href="' + esc(link(b.file)) + '" download>' + ico('download') + ' 주보 내려받기</a>'
       : '<span class="btn btn--light" aria-disabled="true">주보 준비 중</span>';
+    var shareHtml = b && b.file ? '<button type="button" class="btn btn--kakao" data-share-item data-title="' + esc(b.title) + '" data-text="' + esc('고신교회 주보 · ' + fmtDate(b.date)) + '" data-path="news/bulletin.html?b=' + esc(b.date) + '">' + ico('chat') + ' 카카오톡 공유</button>' : '';   // 누르면 카톡 공유(휴대폰은 공유 창, 컴퓨터는 링크 복사). 주소에 ?b=날짜 를 붙여 그 주 주보로 열림
     var viewer = b && b.file ? '<div class="bl-viewer" hidden><div class="bl-track" tabindex="0" role="group" aria-label="주보 미리보기 (좌우로 넘겨 보세요)"></div>' +
       '<div class="bl-ctl"><button type="button" class="bl-btn" data-bl="-1" aria-label="이전 쪽"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="bl-count" aria-live="polite"></span><button type="button" class="bl-btn" data-bl="1" aria-label="다음 쪽"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>' : '';
     if (el.getAttribute('data-variant') === 'wide') {   // 메인: 이번 주 주보만 넓게 (지난 주보는 "주보 더보기"에서)
-      el.innerHTML = '<div class="bulletin-card bulletin-card--wide"><div class="bc-info"><span class="eyebrow">이번 주 주보</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p>' +
-        '<div class="bc-actions">' + btn + '<a class="btn btn--ghost-light" href="' + esc(link('news/bulletin.html')) + '">지난 주보 더보기 &rarr;</a></div></div>' +
+      el.innerHTML = '<div class="bulletin-card bulletin-card--wide"><div class="bc-info"><span class="eyebrow">' + eyebrow + '</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p>' +
+        '<div class="bc-actions">' + btn + shareHtml + '<a class="btn btn--ghost-light" href="' + esc(link('news/bulletin.html')) + '">지난 주보 더보기 &rarr;</a></div></div>' +
         (viewer ? '<div class="bc-view">' + viewer + '</div>' : '') + '</div>';
     } else if (el.getAttribute('data-variant') === 'xl') {   // 주보 페이지(데스크톱): 제목·버튼은 위 한 줄, 쪽 그림은 아래로 넓고 크게
-      el.innerHTML = '<div class="bulletin-card bulletin-card--xl"><div class="bc-top"><div class="bc-info"><span class="eyebrow">이번 주 주보</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p></div>' +
-        '<div class="bc-actions">' + btn + '<a class="btn btn--ghost-light" href="#bulletin-years">지난 주보 보기 &darr;</a></div></div>' +
+      el.innerHTML = '<div class="bulletin-card bulletin-card--xl"><div class="bc-top"><div class="bc-info"><span class="eyebrow">' + eyebrow + '</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p></div>' +
+        '<div class="bc-actions">' + btn + shareHtml + '<a class="btn btn--ghost-light" href="#bulletin-years">지난 주보 보기 &darr;</a></div></div>' +
         (viewer ? '<div class="bc-view">' + viewer + '</div>' : '') + '</div>';
     } else {
-      el.innerHTML = '<div class="bulletin-card"><span class="eyebrow">이번 주 주보</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p>' + viewer + btn +
+      el.innerHTML = '<div class="bulletin-card"><span class="eyebrow">' + eyebrow + '</span><h3>' + esc(b ? b.title : '주보') + '</h3><p>' + (b ? fmtDate(b.date) : '') + '</p>' + viewer + btn + (shareHtml ? ' ' + shareHtml : '') +
         '<p style="margin:16px 0 0"><a href="' + esc(link('news/bulletin.html')) + '" style="color:#fff;text-decoration:underline">지난 주보 보기</a></p></div>';
     }
     if (viewer) setupBulletinPreview($('.bl-viewer', el), link(b.file), b.title);
