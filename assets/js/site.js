@@ -200,6 +200,7 @@
   /* 메뉴 이름과 다르게 자주 찾는 말 (예: "예배시간" → 예배안내). 필요하면 여기에 추가하세요. */
   var ALIAS = {
     'worship/guide.html': '예배시간 시간표 주일예배 수요예배 예배 시간',
+    'worship/shorts.html': '숏츠 쇼츠 shorts 짧은 영상 짧은영상',
     'about/location.html': '주소 지도 길찾기 주차 위치 교통 찾아오는',
     'contact/index.html': '전화 연락처 팩스 이메일 문의',
     'newcomer/index.html': '등록 방문 처음 새신자 새가족',
@@ -216,6 +217,7 @@
     function add(list, label, u) { visible(list).forEach(function (x) { idx.push({ t: x.title, s: label + (x.date ? ' · ' + fmtDate(x.date) : ''), u: typeof u === 'function' ? u(x) : u }); }); }
     add(D.sermons, '주일예배 설교', 'worship/sermons.html');
     add(D.meditations, '3분 묵상', 'worship/meditation.html');
+    add(D.shorts, '쇼츠', 'worship/shorts.html');
     add(D.wednesday, '수요성경공부', 'worship/wednesday.html');
     add(D.notices, '공지사항', 'news/index.html');
     add(D.events, '행사', function (x) { return eventPage(x) + (x.id ? '#' + x.id : ''); });
@@ -505,6 +507,12 @@
     }).join('');
   };
 
+  /* 쇼츠 카드 한 장 (홈의 쇼츠 줄과 쇼츠 페이지가 같이 씁니다). 누르면 사이트 안 재생창(세로 화면)에서 재생됩니다. */
+  function shortCard(m) {
+    var id = encodeURIComponent(m.youtube);
+    return '<a class="short-card" href="https://www.youtube.com/shorts/' + id + '" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/' + id + '/oardefault.jpg" onerror="this.onerror=function(){this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\'};this.src=\'https://i.ytimg.com/vi/' + id + '/frame0.jpg\'" alt="" loading="lazy"><span class="short-card__shade"></span><time>' + fmtDate(m.date) + '</time><span class="card__play" aria-hidden="true">' + ico('play') + '</span><span class="short-card__title">' + esc(m.title) + '</span></a>';
+  }
+
   R['sermon-latest'] = function (el) {
     var list = visible(D.sermons).sort(byDateDesc), s = list[0];
     if (!s) { el.innerHTML = '<div class="empty">설교 영상을 준비하고 있습니다.</div>'; return; }
@@ -524,11 +532,8 @@
     if (shorts.length) {
       rails += '<section class="rail rail--shorts" aria-label="쇼츠"><header class="rail__head"><h3>쇼츠</h3><div class="rail__tools">' +
         '<div class="slider-btns"><button type="button" class="slider-btn" data-rail="-1" aria-label="이전 쇼츠"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="slider-btn" data-rail="1" aria-label="다음 쇼츠"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>' +
-        (yt ? '<a class="more-link" href="' + esc(yt.replace(/\/+$/, '') + '/shorts') + '" target="_blank" rel="noopener">유튜브에서 더보기 &rarr;</a>' : '') + '</div></header>' +
-        '<div class="shorts-track" tabindex="0" aria-label="쇼츠 목록">' + shorts.map(function (m) {
-          var id = encodeURIComponent(m.youtube);
-          return '<a class="short-card" href="https://www.youtube.com/shorts/' + id + '" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/' + id + '/oardefault.jpg" onerror="this.onerror=function(){this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\'};this.src=\'https://i.ytimg.com/vi/' + id + '/frame0.jpg\'" alt="" loading="lazy"><span class="short-card__shade"></span><time>' + fmtDate(m.date) + '</time><span class="card__play" aria-hidden="true">' + ico('play') + '</span><span class="short-card__title">' + esc(m.title) + '</span></a>';
-        }).join('') + '</div></section>';
+        '<a class="more-link" href="' + esc(link('worship/shorts.html')) + '">전체 보기 &rarr;</a></div></header>' +
+        '<div class="shorts-track" tabindex="0" aria-label="쇼츠 목록">' + shorts.map(shortCard).join('') + '</div></section>';
     }
     el.innerHTML = '<div class="sermon-feature">' + video(s) + '<div class="sermon-info"><span class="badge badge--gold">' + esc(s.service || '주일 오전 공예배') + '</span><h3>' + esc(s.title) + '</h3>' +
       '<p class="sermon-meta">' + fmtDate(s.date) + (s.preacher ? ' · ' + esc(s.preacher) : '') + (s.scripture ? ' · ' + esc(s.scripture) : '') + '</p>' + (s.summary ? '<p>' + esc(s.summary) + '</p>' : '') +
@@ -541,6 +546,29 @@
       arrows.forEach(function (b) { b.addEventListener('click', function () { track.scrollBy({ left: (+b.getAttribute('data-rail')) * 360, behavior: 'smooth' }); }); });
       if (track.scrollWidth <= track.clientWidth + 4) { var sb = $('.rail--shorts .slider-btns', el); if (sb) sb.classList.add('is-hidden'); }
     }
+  };
+
+  /* 쇼츠 목록: 세로 카드를 여러 줄로 보여 줍니다. data-tabs="year" 이면 연도 버튼이 붙습니다. */
+  R['shorts-grid'] = function (el) {
+    var items = visible(D.shorts).slice().sort(byDateDesc);
+    var opts = { pageSize: +el.getAttribute('data-page-size') || 12, wrapClass: 'shorts-grid', empty: el.getAttribute('data-empty') || '쇼츠를 준비하고 있습니다.' };
+    var years = [];
+    items.forEach(function (i) { var y = String(i.date || '').slice(0, 4); if (/^\d{4}$/.test(y) && years.indexOf(y) < 0) years.push(y); });
+    if (el.getAttribute('data-tabs') === 'year' && years.length > 1) {
+      el.innerHTML = '<div class="tabs" role="group" aria-label="연도 선택"></div><div class="tab-body"></div>';
+      var tabs = $('.tabs', el), body = $('.tab-body', el);
+      tabs.innerHTML = ['전체'].concat(years).map(function (y) {
+        var n = y === '전체' ? items.length : items.filter(function (i) { return String(i.date).slice(0, 4) === y; }).length;
+        return '<button type="button" class="tab" data-year="' + y + '" aria-pressed="false">' + (y === '전체' ? '전체' : y + '년') + ' <small>' + n + '</small></button>';
+      }).join('');
+      var show = function (y) {
+        $$('.tab', tabs).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-year') === y ? 'true' : 'false'); });
+        mountList(body, y === '전체' ? items : items.filter(function (i) { return String(i.date).slice(0, 4) === y; }), shortCard, opts);
+      };
+      tabs.addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.getAttribute('data-year')); });
+      show('전체'); return;
+    }
+    mountList(el, items, shortCard, opts);
   };
 
   /* 영상 카드 목록: data-source(sermons · meditations · wednesday), data-tabs="year" 이면 연도 버튼이 붙습니다. */
