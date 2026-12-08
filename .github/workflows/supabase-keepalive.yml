@@ -15,6 +15,7 @@ jobs:
           URL="https://cefnsnrsphorsxprsrvp.supabase.co"
           KEY="sb_publishable_NmTePyAnZXqNL4aZQN3FOA_qp6-eld0"
           a=$(curl -s -o /dev/null -w "%{http_code}" "$URL/auth/v1/health" -H "apikey: $KEY")
-          b=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/user_progress?select=kind&limit=1" -H "apikey: $KEY")
-          echo "auth health: $a, rest: $b"
-          test "$a" = "200"
+          # 실제 데이터베이스를 읽는 호출(조회수 보기)이어야 "사용 중"으로 쳐서 일시정지를 막습니다. (상태 확인만으로는 2026-12-07 에 멈췄음)
+          b=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$URL/rest/v1/rpc/get_views" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_ids":["keepalive"]}')
+          echo "auth health: $a, db read: $b"
+          test "$a" = "200" && test "$b" = "200"
