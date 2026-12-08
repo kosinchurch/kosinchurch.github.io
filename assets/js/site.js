@@ -568,10 +568,26 @@
     }).join('');
   };
 
+  /* 쇼츠 카드 그림 고르기: oardefault(세로 원본) → frame0 → hqdefault 순서로 시도합니다.
+     갓 올린 쇼츠는 유튜브가 아직 oardefault 를 만들지 못해 "없음(404)" 인데도 120x90 짜리 회색 자리표시 그림을 돌려주고,
+     브라우저는 그것을 오류 없이 그대로 보여 줍니다. 그래서 오류가 날 때뿐 아니라 그림이 너무 작게(가로 120 이하) 왔을 때도 다음 단계로 넘깁니다. */
+  function setupShortThumbs() {
+    var steps = ['oardefault', 'frame0', 'hqdefault'];
+    function next(img) {
+      var m = /\/vi\/([\w-]+)\/(\w+)\.jpg/.exec(img.getAttribute('src') || ''), i = m ? steps.indexOf(m[2]) : -1;
+      if (i < 0 || i >= steps.length - 1) return;
+      img.src = 'https://i.ytimg.com/vi/' + m[1] + '/' + steps[i + 1] + '.jpg';
+    }
+    function isThumb(t) { return t && t.tagName === 'IMG' && t.classList.contains('short-thumb'); }
+    document.addEventListener('error', function (e) { if (isThumb(e.target)) next(e.target); }, true);
+    document.addEventListener('load', function (e) { if (isThumb(e.target) && e.target.naturalWidth <= 120) next(e.target); }, true);
+    $$('img.short-thumb').forEach(function (img) { if (img.complete && img.naturalWidth && img.naturalWidth <= 120) next(img); });   // 이미 불러온 것
+  }
+
   /* 쇼츠 카드 한 장 (홈의 쇼츠 줄과 쇼츠 페이지가 같이 씁니다). 누르면 사이트 안 재생창(세로 화면)에서 재생됩니다. */
   function shortCard(m) {
     var id = encodeURIComponent(m.youtube);
-    return '<a class="short-card" href="https://www.youtube.com/shorts/' + id + '" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/' + id + '/oardefault.jpg" onerror="this.onerror=function(){this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\'};this.src=\'https://i.ytimg.com/vi/' + id + '/frame0.jpg\'" alt="" loading="lazy"><span class="short-card__shade"></span><time>' + fmtDate(m.date) + '</time><span class="card__play" aria-hidden="true">' + ico('play') + '</span><span class="short-card__title">' + esc(m.title) + '</span></a>';
+    return '<a class="short-card" href="https://www.youtube.com/shorts/' + id + '" target="_blank" rel="noopener"><img class="short-thumb" src="https://i.ytimg.com/vi/' + id + '/oardefault.jpg" alt="" loading="lazy"><span class="short-card__shade"></span><time>' + fmtDate(m.date) + '</time><span class="card__play" aria-hidden="true">' + ico('play') + '</span><span class="short-card__title">' + esc(m.title) + '</span></a>';
   }
 
   R['sermon-latest'] = function (el) {
@@ -1878,6 +1894,7 @@
     setupLightbox();
     setupVideoModal();
     setupBulletinModal();
+    setupShortThumbs();
     Views.setup();
     revealTarget();
     window.addEventListener('hashchange', revealTarget);
