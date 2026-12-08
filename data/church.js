@@ -59,6 +59,7 @@ KOSIN.menu = [
     { label: '예배안내', url: 'worship/guide.html' },
     { label: '주일예배 설교', url: 'worship/sermons.html' },
     { label: '3분 묵상', url: 'worship/meditation.html' },
+    { label: '쇼츠', url: 'worship/shorts.html' },
     { label: '수요성경공부', url: 'worship/wednesday.html' },
     { label: '성경 읽기', url: 'worship/reading.html' },
     { label: '성경 통독', url: 'worship/bible.html' },
