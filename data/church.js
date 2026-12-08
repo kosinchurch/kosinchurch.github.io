@@ -34,6 +34,9 @@ KOSIN.church = {
   // 성경 타자 안내 팝업: 홈에 들어오면 (통역 안내 다음, 찬양 팝업보다 먼저) 뜹니다. enabled:false 로 바꾸면 사라집니다.
   // 팝업 위쪽 그림에 쓰이는 말씀은 verse / verseRef 로 바꿀 수 있습니다 (저작권이 풀린 개역한글 본문만 쓰세요).
   typingNotice: { enabled: true, autoOpen: true },
+  // 게시물 조회수: 글을 펼쳐 보거나 눌러서 이동하면 1씩 늘고, 목록의 줄마다 "조회 N" 으로 보입니다 (0 이면 숨김). enabled:false 로 바꾸면 통째로 사라집니다.
+  // 저장소는 로그인 기능과 같은 Supabase 프로젝트의 post_views 표입니다 (설정 SQL: _admin/supabase-views.sql). url·key 는 공개돼도 되는 값(프로젝트 주소·publishable key)입니다.
+  viewCounter: { enabled: true, url: 'https://cefnsnrsphorsxprsrvp.supabase.co', key: 'sb_publishable_NmTePyAnZXqNL4aZQN3FOA_qp6-eld0' },
   // 네이버지도 로드뷰 링크 (오시는 길 · 하단 안내에 "로드뷰" 버튼으로 표시됩니다. 비우면 버튼이 사라집니다)
   roadviewUrl: 'https://map.naver.com/p/entry/place/1146617290?p=wXZzJoCyViKZ2cBusuFAQw,-74.63,2.9,80,Float&placePath=%2Fhome%3Ffrom%3Dmap%26fromPanelNum%3D1%26additionalHeight%3D76%26timestamp%3D202611231449%26locale%3Dko%26svcName%3Dmap_pcv5&c=15.00,0,0,0,adh',
 
