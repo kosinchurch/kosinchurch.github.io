@@ -260,6 +260,7 @@
     function next() {
       var part = items.slice(shown, shown + size); shown += part.length;
       wrap.insertAdjacentHTML('beforeend', part.map(rowFn).join(''));
+      Views.fill(wrap);
       more.innerHTML = shown < items.length ? '<button type="button" class="btn btn--outline">더 보기 (' + shown + ' / ' + items.length + ')</button>' : '';
       var b = $('button', more); if (b) b.onclick = next;
     }
@@ -363,10 +364,70 @@
       if (left) b.textContent = '사진 더 보기 (' + (total - left) + ' / ' + total + ')'; else b.parentNode.removeChild(b);
     });
   }
+  /* ---- 게시물 조회수 ----
+     목록의 글(한 줄)을 펼쳐 보거나 눌러서 이동하면 1씩 늘고, 줄마다 "조회 N" 으로 보입니다 (0 이면 숨김). 주보 카드의 "내려받기"도 그 주 주보 조회로 셉니다.
+     저장소: 로그인 기능과 같은 Supabase 프로젝트의 post_views 표 (설정 SQL: _admin/supabase-views.sql, 주소·키: data/church.js 의 viewCounter).
+     viewCounter 가 없거나 enabled:false 이면 통째로 꺼져 화면에 아무것도 나타나지 않습니다. 저장되는 것은 글 번호(id)와 횟수뿐입니다.
+     같은 탭(세션)에서 같은 글을 다시 열어도 한 번만 셉니다. 글 번호(id)가 없는 글은 세지 않습니다. */
+  var Views = (function () {
+    var cache = {}, counted = {};
+    function cfg() { var c = church().viewCounter; return c && c.enabled && c.url && c.key && window.fetch ? c : null; }
+    function call(fn, body, keep) {
+      var c = cfg();
+      return fetch(String(c.url).replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: !!keep, headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    }
+    function paint() {
+      $$('[data-view-id]').forEach(function (el) {
+        var n = cache[el.getAttribute('data-view-id')];
+        if (n > 0) { el.textContent = '조회 ' + n.toLocaleString('ko-KR'); el.hidden = false; } else { el.hidden = true; }
+      });
+    }
+    function fill(root) {
+      if (!cfg()) return;
+      var need = [];
+      $$('[data-view-id]', root).forEach(function (el) { var id = el.getAttribute('data-view-id'); if (!(id in cache) && need.indexOf(id) < 0) need.push(id); });
+      paint();
+      for (var i = 0; i < need.length; i += 200) (function (ids) {
+        call('get_views', { p_ids: ids }).then(function (rows) {
+          ids.forEach(function (id) { if (!(id in cache)) cache[id] = 0; });
+          (rows || []).forEach(function (r) { cache[r.id] = Math.max(cache[r.id] || 0, +r.n || 0); });
+          paint();
+        }).catch(function () {});
+      })(need.slice(i, i + 200));
+    }
+    function track(id) {
+      if (!id || !cfg() || counted[id]) return;
+      counted[id] = 1;
+      try {
+        var seen = JSON.parse(sessionStorage.getItem('kosin-views') || '[]');
+        if (seen.indexOf(id) > -1) return;
+        seen.push(id); sessionStorage.setItem('kosin-views', JSON.stringify(seen.slice(-300)));
+      } catch (e) {}
+      call('track_view', { p_id: id }, true).then(function (n) { if (typeof n === 'number') { cache[id] = Math.max(cache[id] || 0, n); paint(); } }).catch(function () {});
+    }
+    function setup() {
+      if (!cfg()) return;
+      document.addEventListener('toggle', function (e) {   // 글 펼치기 (toggle 은 위로 전달되지 않아 캡처 단계에서 받습니다)
+        var d = e.target; if (!d || d.tagName !== 'DETAILS' || !d.open) return;
+        var li = d.closest('li'), v = li && li.querySelector('[data-view-id]');
+        if (v) track(v.getAttribute('data-view-id'));
+      }, true);
+      document.addEventListener('click', function (e) {   // 눌러서 이동하는 글, 주보 카드의 내려받기
+        var t = e.target.closest && e.target.closest('a.post-row, [data-view-track]'); if (!t) return;
+        var id = t.getAttribute('data-view-track');
+        if (!id) { var li = t.closest('li'), v = li && li.querySelector('[data-view-id]'); id = v && v.getAttribute('data-view-id'); }
+        if (id) track(id);
+      });
+    }
+    return { fill: fill, setup: setup };
+  })();
+
   function postRow(x) {
     var media = eventMedia(x), nph = photoNames(x).length;
     var counts = (nph ? ' <span class="badge badge--gold">사진 ' + nph + '</span>' : '') + ((x.videos || []).length ? ' <span class="badge badge--gold">영상 ' + x.videos.length + '</span>' : '');
-    var badges = (x.pinned ? '<span class="badge badge--pin">고정</span> ' : '') + (x.category ? '<span class="badge">' + esc(x.category) + '</span>' : '') + counts + sampleTag(x);
+    var badges = (x.pinned ? '<span class="badge badge--pin">고정</span> ' : '') + (x.category ? '<span class="badge">' + esc(x.category) + '</span>' : '') + counts + sampleTag(x) +
+      (x.id && (x.link || x.body || media || x.parts) ? ' <span class="post-views" data-view-id="' + esc(x.id) + '" hidden></span>' : '');
     var head = '<span class="post-date">' + fmtDate(x.date) + '</span><span class="post-title">' + esc(x.title) + '</span><span>' + badges + '</span>';
     var open = '<li' + (x.id ? ' id="' + esc(x.id) + '"' : '') + (x.sharePath ? ' class="has-share"' : '') + '>', tail = shareBtn(x) + '</li>';
     if (x.link) return open + '<a class="post-row" href="' + esc(link(x.link)) + '"' + (/^https?:|\.pdf$/i.test(x.link) ? ' target="_blank" rel="noopener"' : '') + (x.bm ? ' data-bm="1" data-vt="' + esc(x.title) + '"' : '') + '>' + head + '</a>' + tail;   // x.bm = 주보 PDF: 누르면 새 창이 아니라 이 페이지 위 팝업(setupBulletinModal)에서 열림
@@ -415,7 +476,7 @@
       (lead ? '<p class="page-hero__lead">' + esc(lead) + '</p>' : '') + '</div></section>';
     var tabs = group && group.children;
     if (group) {   // 메뉴 칸에 sub 가 있으면 (예: 네팔 선교 → 네팔 선교 / 네팔 공사) 그 칸의 페이지에서는 sub 를 하위 메뉴로 보여 줍니다
-      var own = group.children.filter(function (c) { return c.sub && hasCurrent(c); })[0];
+      var own = (group.children || []).filter(function (c) { return c.sub && hasCurrent(c); })[0];   // 하위 메뉴가 없는 칸(교회 앨범)에서도 머리글이 나오도록
       if (own) tabs = own.sub;
     }
     if (group && tabs && tabs.length > 1 && el.getAttribute('data-subnav') !== 'off') {
@@ -630,7 +691,7 @@
     if (want) { var hit = all.filter(function (x) { return x.date === want; })[0]; if (hit) { b = hit; isLatest = (hit === all[0]); } }
     var eyebrow = isLatest ? '이번 주 주보' : '주보';
     var btn = b && b.file
-      ? '<a class="btn btn--light" href="' + esc(link(b.file)) + '" download>' + ico('download') + ' 주보 내려받기</a>'
+      ? '<a class="btn btn--light" href="' + esc(link(b.file)) + '"' + (b.id ? ' data-view-track="' + esc(b.id) + '"' : '') + ' download>' + ico('download') + ' 주보 내려받기</a>'
       : '<span class="btn btn--light" aria-disabled="true">주보 준비 중</span>';
     var shareHtml = b && b.file ? '<button type="button" class="btn btn--kakao" data-share-item data-title="' + esc(b.title) + '" data-text="' + esc('고신교회 주보 · ' + fmtDate(b.date)) + '" data-path="news/bulletin.html?b=' + esc(b.date) + '">' + ico('chat') + ' 카카오톡 공유</button>' : '';   // 누르면 카톡 공유(휴대폰은 공유 창, 컴퓨터는 링크 복사). 주소에 ?b=날짜 를 붙여 그 주 주보로 열림
     var viewer = b && b.file ? '<div class="bl-viewer" hidden><div class="bl-track" tabindex="0" role="group" aria-label="주보 미리보기 (좌우로 넘겨 보세요)"></div>' +
@@ -801,7 +862,7 @@
     });
   }
   R['bulletin-list'] = function (el) {
-    var items = visible(D.bulletins).sort(byDateDesc).map(function (b) { return { title: b.title, date: b.date, link: b.file, category: b.file ? '바로 보기' : '준비 중', sample: b.sample, bm: !!b.file }; });
+    var items = visible(D.bulletins).sort(byDateDesc).map(function (b) { return { id: b.id, title: b.title, date: b.date, link: b.file, category: b.file ? '바로 보기' : '준비 중', sample: b.sample, bm: !!b.file }; });
     var limit = +el.getAttribute('data-limit') || 0;   // 메인에서는 최근 몇 건만 (data-limit)
     if (limit) items = items.slice(0, limit);
     mountList(el, items, postRow, { tag: 'ul', wrapClass: 'post-list', pageSize: limit ? 0 : 12, empty: '주보를 준비하고 있습니다.' });
@@ -816,13 +877,13 @@
     var rows = {};   // 연도 → [{...postRow 항목, d, l}]
     function put(y, x) { (rows[y] = rows[y] || []).push(x); }
     visible(D.bulletins).forEach(function (b) {
-      put(String(b.date || '').slice(0, 4), { title: b.title, date: b.date, link: b.file, category: b.file ? '바로 보기' : '준비 중', sample: b.sample, l: 'ko', bm: !!b.file });
+      put(String(b.date || '').slice(0, 4), { id: b.id, title: b.title, date: b.date, link: b.file, category: b.file ? '바로 보기' : '준비 중', sample: b.sample, l: 'ko', bm: !!b.file });
     });
     function draw(archive) {
       (archive || []).forEach(function (yr) {
         (yr.items || []).forEach(function (a) {
           var tag = (LANG[a.l] ? LANG[a.l] + ' · ' : '') + '글자로 보기';
-          put(String(yr.y), { title: a.t, date: a.d, link: 'news/bulletin.html?id=' + encodeURIComponent(a.id) + '&year=' + yr.y, category: tag, l: a.l });
+          put(String(yr.y), { id: a.id ? 'ba-' + a.id : '', title: a.t, date: a.d, link: 'news/bulletin.html?id=' + encodeURIComponent(a.id) + '&year=' + yr.y, category: tag, l: a.l });
         });
       });
       var years = Object.keys(rows).filter(function (y) { return /^\d{4}$/.test(y); }).sort().reverse();
@@ -841,6 +902,7 @@
           html += postRow(x);
         });
         body.innerHTML = '<ul class="post-list by-list" aria-label="' + y + '년 주보 목록">' + html + '</ul>';
+        Views.fill(body);
         if (!keepUrl) { try { var u = new URL(location.href); u.searchParams.set('year', y); u.searchParams.delete('id'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} }
       }
       tabs.addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.getAttribute('data-y')); });
@@ -1816,6 +1878,7 @@
     setupLightbox();
     setupVideoModal();
     setupBulletinModal();
+    Views.setup();
     revealTarget();
     window.addEventListener('hashchange', revealTarget);
     document.documentElement.classList.add('is-ready');
