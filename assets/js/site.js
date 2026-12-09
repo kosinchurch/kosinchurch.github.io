@@ -568,11 +568,15 @@
     }).join('');
   };
 
-  /* 쇼츠 카드 그림 고르기: oardefault(세로 원본) → frame0 → hqdefault 순서로 시도합니다.
-     갓 올린 쇼츠는 유튜브가 아직 oardefault 를 만들지 못해 "없음(404)" 인데도 120x90 짜리 회색 자리표시 그림을 돌려주고,
-     브라우저는 그것을 오류 없이 그대로 보여 줍니다. 그래서 오류가 날 때뿐 아니라 그림이 너무 작게(가로 120 이하) 왔을 때도 다음 단계로 넘깁니다. */
+  /* 쇼츠 카드 그림 고르기: oardefault(세로 원본) → maxresdefault → frame0(영상 첫 장면) → hqdefault 순서로 시도합니다.
+     - 유튜브 스튜디오에서 정한 썸네일(제목·말씀·로고가 들어간 그림)은 oardefault 가 있으면 거기에, 없으면 maxresdefault(가로 1280x720 한가운데에
+       세로 그림이 들어 있음)에 들어 있습니다. 카드가 9:16 + object-fit:cover 라서 maxresdefault 는 한가운데 세로 부분만 보입니다.
+       (2026-12-09: 새 쇼츠 두 개는 하루가 지나도 oardefault 가 404 였고 maxresdefault 에 디자인 썸네일이 있었음 — 그때까지는 첫 장면(frame0)이 보였음)
+     - 갓 올린 쇼츠는 유튜브가 아직 그림을 만들지 못해 "없음(404)" 인데도 120x90 짜리 회색 자리표시 그림을 돌려주고,
+       브라우저는 그것을 오류 없이 그대로 보여 줍니다. 그래서 오류가 날 때뿐 아니라 그림이 너무 작게(가로 120 이하) 왔을 때도 다음 단계로 넘깁니다.
+     - 매번 맨 앞(oardefault)부터 다시 시도하므로, 유튜브가 나중에 더 좋은 그림을 만들면 저절로 그것으로 바뀝니다. */
   function setupShortThumbs() {
-    var steps = ['oardefault', 'frame0', 'hqdefault'];
+    var steps = ['oardefault', 'maxresdefault', 'frame0', 'hqdefault'];
     function next(img) {
       var m = /\/vi\/([\w-]+)\/(\w+)\.jpg/.exec(img.getAttribute('src') || ''), i = m ? steps.indexOf(m[2]) : -1;
       if (i < 0 || i >= steps.length - 1) return;
