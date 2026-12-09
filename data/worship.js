@@ -10,6 +10,7 @@ window.KOSIN = window.KOSIN || {};
 KOSIN.worshipTimes = [
   { id: 'sun-am', group: '주일예배', name: '주일 오전 공예배', day: '주일', time: '오전 11시', place: '본당', featured: true },
   { id: 'sun-pm', group: '주일예배', name: '주일 오후 공예배', day: '주일', time: '오후 2시 30분', place: '본당', featured: true },
+  { id: 'dawn', group: '주중 모임', name: '새벽기도회', day: '월요일 - 금요일', time: '오전 6시', place: '본당' },
   { id: 'wed', group: '주중 모임', name: '수요성경공부', day: '수요일', time: '저녁 8시', place: '본당', featured: true },
   { id: 'infant', group: '다음세대', name: '영유아부', day: '주일', time: '오전 10시', place: '5층' },
   { id: 'kinder', group: '다음세대', name: '유치부', day: '주일', time: '오전 10시', place: '5층' },
