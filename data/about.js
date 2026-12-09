@@ -899,7 +899,7 @@ KOSIN.newcomerSteps = [
 /* ---------- 자주 묻는 질문 (a 에는 간단한 HTML 사용 가능) ---------- */
 KOSIN.faq = [
   { q: '예배는 언제 드리나요?',
-    a: '주일 오전 공예배는 {{time:sun-am}}, 주일 오후 공예배는 {{time:sun-pm}}, 수요성경공부는 {{time:wed}}에 {{place:sun-am}}에서 드립니다.' },
+    a: '주일 오전 공예배는 {{time:sun-am}}, 주일 오후 공예배는 {{time:sun-pm}}, 수요성경공부는 {{time:wed}}, 새벽기도회는 월요일부터 금요일까지 {{time:dawn}}에 {{place:sun-am}}에서 드립니다.' },
   { q: '자녀를 위한 예배도 있나요?',
     a: '영유아부·유치부·초등부는 주일 {{time:infant}}, 중고등부·대학청년부는 주일 {{time:youth}}에 모입니다. 자세한 안내는 <a href="next-generation/index.html">교회학교</a> 페이지를 확인해 주세요.' },
   { q: '주차할 수 있나요?',
