@@ -4,6 +4,7 @@
 window.KOSIN = window.KOSIN || {};
 KOSIN.youtubeAuto = {
   "videos": [
+    {"youtube":"OJDz2dPM1H4","date":"2026-12-12","p":"2026-12-12T02:36:46Z","title":"\"복중에서 기쁨으로 뛰놀았도다\" (2026.12.06) | 고신교회 - 김정태 강도사"},
     {"youtube":"NxeN4I_YQDo","date":"2026-12-08","p":"2026-12-08T07:34:44Z","title":"그 발을 침상에 모으고"},
     {"youtube":"KEbYHvIizRA","date":"2026-12-08","p":"2026-12-08T06:50:58Z","title":"\"덕을 세우는\" 2026. 12. 02 고신교회 수요성경공부","src":"live"},
     {"youtube":"udn46n9V5Lg","date":"2026-12-08","p":"2026-12-08T04:56:29Z","title":"\"그 발을 침상에 모으고\" (2026.12.06) | 고신교회 - 김경헌 담임목사"},
