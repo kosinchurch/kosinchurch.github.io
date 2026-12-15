@@ -80,6 +80,8 @@ KOSIN.missionFields = [
       { id: 'pm-170676092', title: '필리핀 GMI 미션 (일로일로)', date: '2026-04-03', layout: 'doc', dir: 'assets/img/mission/philippines', photos: 2 },
       { id: 'pm-170676081', title: '필리핀 KPC 미션 (마닐라, 잠발레스)', date: '2026-04-03', layout: 'doc', dir: 'assets/img/mission/philippines', photos: 13 },
       /* ---- 선교센터 공사 소식 ---- */
+      { id: 'ph-20261214', title: '필리핀 마닐라 선교센터 공사 진행 상황', date: '2026-12-14', type: 'construction', dir: 'assets/img/mission/philippines', photos: 20,
+        body: '<p>주일 밤에 들어와 1월 헌당식을 위해 마무리 작업, 점검, 준공검사 등 살펴보고 있습니다.</p><p>1월 마지막 주간에 KPC 선교센터 헌당식을 할 예정입니다</p>' },
       /* parts: 글과 사진을 번갈아 보여 주는 글 — 글 한 덩어리(body) 바로 아래에 그 글의 사진(photos)이 붙습니다. 날짜는 관리집사님 카톡 보고(2026-11-25) 기준 */
       { id: 'ph-20261125', title: '필리핀 마닐라 선교센터 공사 진행 상황', date: '2026-11-25', type: 'construction', dir: 'assets/img/mission/philippines',
         parts: [
