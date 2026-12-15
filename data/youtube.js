@@ -56,6 +56,7 @@ KOSIN.youtubeAuto = {
     {"youtube":"5MMY2mwmsVo","date":"2026-03-18","p":"2026-03-18T10:15:49Z","title":"\"두 아들이 있는데\" 2026. 03. 11 고신교회 수요성경공부","src":"live"}
   ],
   "shorts": [
+    {"youtube":"vgWrw_ewQ-Y","date":"2026-12-15","p":"2026-12-15T13:23:53Z","title":"저주를 넘어 이어진 믿음"},
     {"youtube":"oQfycveqw6U","date":"2026-12-08","p":"2026-12-08T07:35:23Z","title":"그 발을 침상에 모으고 (1)"},
     {"youtube":"Oi7Q6xS3uqU","date":"2026-12-08","p":"2026-12-08T07:35:00Z","title":"그 발을 침상에 모으고 (2)"},
     {"youtube":"yyOlIVRS3HI","date":"2026-10-16","p":"2026-10-16T04:38:29Z","title":"험악한 세월"},
