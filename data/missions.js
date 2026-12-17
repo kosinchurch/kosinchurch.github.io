@@ -80,6 +80,18 @@ KOSIN.missionFields = [
       { id: 'pm-170676092', title: '필리핀 GMI 미션 (일로일로)', date: '2026-04-03', layout: 'doc', dir: 'assets/img/mission/philippines', photos: 2 },
       { id: 'pm-170676081', title: '필리핀 KPC 미션 (마닐라, 잠발레스)', date: '2026-04-03', layout: 'doc', dir: 'assets/img/mission/philippines', photos: 13 },
       /* ---- 선교센터 공사 소식 ---- */
+      { id: 'ph-20261217', title: '필리핀 마닐라 선교센터 공사 진행 상황', date: '2026-12-17', type: 'construction', dir: 'assets/img/mission/philippines',
+        videos: ['ph-20261217_001.mp4'],
+        parts: [
+          { body: '<p><strong>8년 만에 선교센터 안쪽 쓰레기를 모두 치우고</strong> 밖에서도 건물이 훤히 보이게 되었습니다.<br>현지 사역자들과 동네 사람들이 더 좋아하며 반가워합니다. 어제 저녁 방어막을 떼어 내고 오늘까지 지나온 세월을 돌아보니 감동과 감사가 넘치고, 하나님의 은혜로 마음이 꽉 차는 느낌을 받았습니다.</p>',
+            photos: ['ph-20261217_001.jpg', 'ph-20261217_002.jpg'] },
+          { body: '<p>오후부터 <strong>대문과 담벼락 도색</strong>을 시작해 마무리에 들어갔습니다.<br>중간에 가랑비가 내리기 시작해 페인트 작업이 멈출까 걱정이 되었지만, 끝날 때까지 중단 없이 작업을 이어갔습니다.</p>',
+            photos: ['ph-20261217_003.jpg', 'ph-20261217_004.jpg'] },
+          { body: '<p>담임목사님께서 직접 비를 맞고 서 계시니 일꾼들도 멈추자고 하지 못하고 더 열심히 작업했습니다. 다행히 곧 비가 그쳐 도색을 계속할 수 있었습니다.</p>',
+            photos: ['ph-20261217_005.jpg', 'ph-20261217_006.jpg', 'ph-20261217_007.jpg'] },
+          { body: '<p>수염이 있어서인지 지나가는 동네 이웃들이 한 번 보고는 다 알아보고 반갑게 인사를 건넵니다. 저녁 무렵까지 일꾼들이 꽁꽁거리면서도 담벼락 마무리를 이어갔습니다.</p>',
+            photos: ['ph-20261217_008.jpg'] },
+        ] },
       { id: 'ph-20261216', title: '필리핀 마닐라 선교센터 공사 진행 상황', date: '2026-12-16', type: 'construction', dir: 'assets/img/mission/philippines',
         parts: [
           { body: '<p><strong>계단 난간 손잡이 도색 작업</strong>입니다.</p>',
