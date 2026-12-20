@@ -4,6 +4,7 @@
 window.KOSIN = window.KOSIN || {};
 KOSIN.youtubeAuto = {
   "videos": [
+    {"youtube":"Rh89k-T5-bE","date":"2026-12-20","p":"2026-12-20T12:18:01Z","title":"아브라함의 복이"},
     {"youtube":"6p6DNM1K2Pw","date":"2026-12-16","p":"2026-12-16T00:58:24Z","title":"저주를 받은 바 되사"},
     {"youtube":"VUVDlNV0Jo8","date":"2026-12-15","p":"2026-12-15T05:36:54Z","title":"\"저주를 받은 바 되사\" (2026.12.13) | 고신교회 - 김경헌 담임목사"},
     {"youtube":"OJDz2dPM1H4","date":"2026-12-12","p":"2026-12-12T02:36:46Z","title":"\"복중에서 기쁨으로 뛰놀았도다\" (2026.12.06) | 고신교회 - 김정태 강도사"},
@@ -57,6 +58,8 @@ KOSIN.youtubeAuto = {
     {"youtube":"5MMY2mwmsVo","date":"2026-03-18","p":"2026-03-18T10:15:49Z","title":"\"두 아들이 있는데\" 2026. 03. 11 고신교회 수요성경공부","src":"live"}
   ],
   "shorts": [
+    {"youtube":"vPrwC3AqPyY","date":"2026-12-20","p":"2026-12-20T12:18:19Z","title":"아브라함의 복이 (1)"},
+    {"youtube":"HeaHsDA0HbY","date":"2026-12-20","p":"2026-12-20T12:18:11Z","title":"아브라함의 복이(2)"},
     {"youtube":"vgWrw_ewQ-Y","date":"2026-12-15","p":"2026-12-15T13:23:53Z","title":"저주를 넘어 이어진 믿음"},
     {"youtube":"oQfycveqw6U","date":"2026-12-08","p":"2026-12-08T07:35:23Z","title":"그 발을 침상에 모으고 (1)"},
     {"youtube":"Oi7Q6xS3uqU","date":"2026-12-08","p":"2026-12-08T07:35:00Z","title":"그 발을 침상에 모으고 (2)"},
