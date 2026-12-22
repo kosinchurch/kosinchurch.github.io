@@ -80,6 +80,16 @@ KOSIN.missionFields = [
       { id: 'pm-170676092', title: '필리핀 GMI 미션 (일로일로)', date: '2026-04-03', layout: 'doc', dir: 'assets/img/mission/philippines', photos: 2 },
       { id: 'pm-170676081', title: '필리핀 KPC 미션 (마닐라, 잠발레스)', date: '2026-04-03', layout: 'doc', dir: 'assets/img/mission/philippines', photos: 13 },
       /* ---- 선교센터 공사 소식 ---- */
+      { id: 'ph-20261222', title: '필리핀 마닐라 선교센터 공사 진행 상황', date: '2026-12-22', type: 'construction', dir: 'assets/img/mission/philippines',
+        videos: ['ph-20261222_001.mp4', 'ph-20261222_002.mp4'],
+        parts: [
+          { body: '<p><strong>바깥 담벼락 도색</strong> 작업입니다.</p>',
+            photos: ['ph-20261222_001.jpg', 'ph-20261222_002.jpg', 'ph-20261222_003.jpg'] },
+          { body: '<p>붉은색으로 새로 칠한 <strong>담장 창살</strong>입니다.</p>',
+            photos: ['ph-20261222_004.jpg', 'ph-20261222_005.jpg', 'ph-20261222_006.jpg'] },
+          { body: '<p>도색을 마친 선교센터 정면 모습입니다. 영상은 내부 계단실과 복도입니다.</p>',
+            photos: ['ph-20261222_007.jpg'] },
+        ] },
       { id: 'ph-20261217', title: '필리핀 마닐라 선교센터 공사 진행 상황', date: '2026-12-17', type: 'construction', dir: 'assets/img/mission/philippines',
         videos: ['ph-20261217_001.mp4'],
         parts: [
