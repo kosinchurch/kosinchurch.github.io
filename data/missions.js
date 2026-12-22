@@ -236,7 +236,7 @@ KOSIN.missionSupport = {
    새 교회·우물이 생길 때마다 아래 숫자만 고치세요. 0 이거나 지우면 그 칸은 보이지 않습니다.
    (2026-12-17 선교 현황판 그림 기준입니다. 선교센터·학교·멀시하우스는 뺐습니다.
     교회 57 = 필리핀 35 + 네팔 22
-    우물 25 = 필리핀 17 + 네팔 8
+    우물 26 = 필리핀 17 + 네팔 9   (2026-12-22 틴탈리교회 우물 추가 — 후원자·봉헌일은 아직 그림에 "—")
     교회 이름 목록은 assets/img/mission/mission-churches.jpg, 우물 명단은 assets/img/mission/mission-wells.jpg 그림에 있습니다.
     정확한 숫자를 아시면 아래 두 숫자만 바꾸세요.) */
-KOSIN.missionStats = { churches: 57, wells: 25 };
+KOSIN.missionStats = { churches: 57, wells: 26 };
