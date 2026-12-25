@@ -120,7 +120,7 @@ body.menu-open { overflow: hidden; }
 }
 /* 대문 배경 영상: 맨 아래에 정지 화면(첫 장면)을 깔고, 영상이 재생되기 시작하면 부드럽게 겹쳐 보입니다 */
 .hero__media { position: absolute; inset: 0; z-index: 0; overflow: hidden;
-  background: #3d0d1f url('../img/hero-video-poster.jpg') center 42% / cover no-repeat; }
+  background: #3d0d1f url('../img/hero-video-poster.jpg?v=20261225') center 42% / cover no-repeat; }
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; opacity: 0; transition: opacity .9s ease; }
 .hero__video.is-on { opacity: 1; }
 /* 영상 재생/일시정지 버튼 (움직임 줄이기 설정을 켠 분은 이 버튼으로 직접 재생합니다) */

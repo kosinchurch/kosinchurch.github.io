@@ -511,7 +511,7 @@
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.addEventListener('playing', function () { v.classList.add('is-on'); });
-    function load() { if (!v.getAttribute('src')) v.src = link('assets/video/hero.mp4'); }
+    function load() { if (!v.getAttribute('src')) v.src = link('assets/video/hero.mp4?v=20261225'); }
     function play() { load(); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     function sync() {
       if (!btn) return;
