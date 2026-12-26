@@ -1066,14 +1066,137 @@ html.an-open { overflow: hidden; }
   .an__steps li { font-size: .92rem; }
 }
 
-/* ---------- 데스크톱: 실시간 통역 안내(왼쪽) + 고신교회 앱 설치(오른쪽) 나란히 ----------
-   화면이 넓으면(900px 이상) 두 안내 팝업이 겹치지 않게 왼쪽·오른쪽에 동시에 뜹니다.
-   좁은 화면(휴대폰)에서는 예전처럼 하나씩 차례로 뜹니다. (site.js 의 popupNext 참고)
-   통역 안내(.ln)가 화면 전체의 어두운 배경을 맡고, 앱 설치(.an)는 배경 없이 오른쪽 패널만 보여 줍니다. */
+/* ---------- 고신교회 100주년 공동 기도문 팝업 (홈, 2026-12-26 ~ 2027-01-09) ----------
+   A4 기도문 포스터 이미지 하나만 보여 줍니다. 설정은 data/church.js 의 prayerNotice.
+   이미지를 누르면 원본 이미지를 새 탭에서 크게 볼 수 있고(휴대폰에서 손가락으로 확대), 아래에 "오늘 하루 열지 않기"·"닫기" 가 있습니다. */
+html.pn-open { overflow: hidden; }
+.pn { position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; padding: 16px; background: rgba(42, 8, 20, .58); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: ln-fade .25s ease both; }
+.pn[hidden] { display: none; }
+.pn__panel { position: relative; width: min(430px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; background: #fff; border-radius: 18px; box-shadow: 0 30px 80px rgba(20, 3, 10, .5); animation: ln-pop .35s cubic-bezier(.2, .8, .2, 1) both; }
+.pn__x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--c-primary-deep); font-size: 1.5rem; line-height: 1; box-shadow: 0 2px 10px rgba(61, 13, 31, .28); }
+.pn__x:hover { background: #fff; }
+.pn__view { position: relative; display: block; cursor: zoom-in; text-decoration: none !important; }
+.pn__img { display: block; width: 100%; height: auto; }
+.pn__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 16px 7px; background: #fff; }
+.pn__zoom { padding: 8px 4px; color: var(--c-primary); font-size: .86rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.pn__zoom:hover { color: var(--c-primary-dark); }
+.pn__skip, .pn__close { padding: 8px 4px; border: 0; background: none; color: var(--c-muted); font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; }
+.pn__skip:hover, .pn__close:hover { color: var(--c-primary); }
+@media (prefers-reduced-motion: reduce) { .pn, .pn__panel { animation: none; } }
+
+/* ---------- 안내 팝업 두 개를 동시에: 실시간 통역 안내 + 두 번째 팝업 ----------
+   두 번째 팝업은 '고신교회 100주년 공동 기도문'(.pn)이고, 예전 '고신교회 앱 설치'(.an)도 같은 방식으로 함께 뜹니다.
+   두 팝업이 나란히 이어서 줄을 서 있으면 화면 폭과 관계없이 동시에 뜹니다. (site.js 의 popupNext 참고)
+   데스크톱(900px 이상)은 왼쪽(통역)·오른쪽(두 번째) 나란히, 휴대폰(899px 이하)은 위(통역)·아래(두 번째) 2단으로 놓습니다.
+   통역 안내(.ln)가 화면 전체의 어두운 배경을 한 겹 맡고, 두 번째 팝업은 배경 없이 패널만 보여 줍니다.
+   그래서 함께 떠 있을 때 두 번째 팝업은 배경 클릭을 받지 않게 두고(pointer-events: none, 패널만 클릭 받음),
+   배경 클릭은 .ln 이 받아 누른 자리(모바일은 위/아래, 데스크톱은 왼쪽/오른쪽)에 따라 그쪽 팝업만 닫습니다. */
+html.ln-open.an-open .an,
+html.ln-open.pn-open .pn { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+html.ln-open.an-open .an__panel,
+html.ln-open.pn-open .pn__panel { pointer-events: auto; }
+
+/* 데스크톱: 왼쪽(통역) · 오른쪽(기도문 또는 앱 설치) 나란히 */
 @media (min-width: 900px) {
   html.ln-open.an-open .ln,
-  html.ln-open.an-open .an { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  html.ln-open.an-open .ln__panel { grid-column: 1; }
-  html.ln-open.an-open .an { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.ln-open.an-open .an,
+  html.ln-open.pn-open .ln,
+  html.ln-open.pn-open .pn { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html.ln-open.an-open .ln__panel,
+  html.ln-open.pn-open .ln__panel { grid-column: 1; }
   html.ln-open.an-open .an__panel { grid-column: 2; }
+  html.ln-open.pn-open .pn__panel { grid-column: 2; }
+}
+
+/* 휴대폰: 한 화면에 위·아래로 함께 보이고, 넘치는 내용은 각 패널 안에서 스크롤됩니다.
+   패널 높이 = 화면 높이의 절반에서 조금 뺀 값(calc(50dvh - 24px)). 두 패널 사이 간격은 약 12px. */
+@media (max-width: 899px) {
+  html.ln-open.an-open .ln,
+  html.ln-open.an-open .an,
+  html.ln-open.pn-open .ln,
+  html.ln-open.pn-open .pn { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); padding: 12px 10px; }
+  html.ln-open.an-open .ln__panel,
+  html.ln-open.an-open .an__panel,
+  html.ln-open.pn-open .ln__panel,
+  html.ln-open.pn-open .pn__panel { max-height: calc(50vh - 24px); max-height: calc(50dvh - 24px); border-radius: 18px; overscroll-behavior: contain; }
+  html.ln-open.an-open .ln__panel,
+  html.ln-open.pn-open .ln__panel { grid-row: 1; padding-bottom: 6px; }
+  html.ln-open.an-open .an__panel { grid-row: 2; width: 100%; }
+  html.ln-open.pn-open .pn__panel { grid-row: 2; width: min(320px, 100%); }
+
+  /* 닫기(×) 버튼: 위 통역 안내는 작게 */
+  html.ln-open.an-open .ln__x,
+  html.ln-open.pn-open .ln__x { top: 8px; right: 8px; width: 34px; height: 34px; font-size: 1.35rem; }
+
+  /* 위: 실시간 통역 안내 — 소폭 컴팩트 (기도문·앱 설치 어느 쪽과 함께 떠도 같은 모양) */
+  html.ln-open.an-open .ln__top,
+  html.ln-open.pn-open .ln__top { padding: 12px 46px 10px 16px; border-radius: 18px 18px 0 0; }
+  html.ln-open.an-open .ln__live,
+  html.ln-open.pn-open .ln__live { padding: 2px 9px; font-size: .7rem; letter-spacing: .1em; gap: 5px; }
+  html.ln-open.an-open .ln__live i,
+  html.ln-open.pn-open .ln__live i { width: 6px; height: 6px; }
+  html.ln-open.an-open .ln__top h2,
+  html.ln-open.pn-open .ln__top h2 { margin: 4px 0 2px; font-size: 1.18rem; line-height: 1.3; }
+  html.ln-open.an-open .ln__top p,
+  html.ln-open.pn-open .ln__top p { font-size: .86rem; line-height: 1.45; }
+  html.ln-open.an-open .ln__when,
+  html.ln-open.pn-open .ln__when { margin: 8px 14px 0; padding: 5px 10px; gap: 8px; border-radius: 12px; }
+  html.ln-open.an-open .ln__when .ico,
+  html.ln-open.pn-open .ln__when .ico { width: 1.3em; height: 1.3em; }
+  html.ln-open.an-open .ln__when p,
+  html.ln-open.pn-open .ln__when p { font-size: .84rem; line-height: 1.35; }
+  html.ln-open.an-open .ln__when b,
+  html.ln-open.pn-open .ln__when b { font-size: .94rem; }
+  html.ln-open.an-open .ln__langs,
+  html.ln-open.pn-open .ln__langs { gap: 4px; padding: 8px 14px 0; }
+  html.ln-open.an-open .ln__langs li,
+  html.ln-open.pn-open .ln__langs li { padding: 2px 9px; font-size: .8rem; }
+  html.ln-open.an-open .ln__steps,
+  html.ln-open.pn-open .ln__steps { margin: 6px 0 0; padding: 0 14px 0 30px; gap: 4px; font-size: .85rem; line-height: 1.45; }
+  html.ln-open.an-open .ln__channel,
+  html.ln-open.pn-open .ln__channel { margin: 8px 14px 0; padding: 4px 6px 4px 10px; gap: 8px; border-radius: 12px; }
+  html.ln-open.an-open .ln__channel span,
+  html.ln-open.pn-open .ln__channel span { font-size: .75rem; }
+  html.ln-open.an-open .ln__channel b,
+  html.ln-open.pn-open .ln__channel b { font-size: .95rem; }
+  html.ln-open.an-open .ln__copy,
+  html.ln-open.pn-open .ln__copy { min-height: 32px; padding: 0 12px; font-size: .82rem; }
+  html.ln-open.an-open .ln__go,
+  html.ln-open.pn-open .ln__go { margin: 8px 14px 0; min-height: 44px; font-size: .95rem; }
+  html.ln-open.an-open .ln__foot,
+  html.ln-open.pn-open .ln__foot { margin: 2px 14px 0; }
+  html.ln-open.an-open .ln__skip, html.ln-open.an-open .ln__close,
+  html.ln-open.pn-open .ln__skip, html.ln-open.pn-open .ln__close { padding: 6px 4px; font-size: .82rem; }
+  html.ln-open.an-open .ln__tag,
+  html.ln-open.pn-open .ln__tag { display: none; }   /* 장식용 여러 나라 말 표시는 자리를 아끼려고 숨김 */
+
+  /* 아래: 고신교회 앱 설치 — 소폭 컴팩트 (앱 설치 팝업을 다시 켰을 때 씁니다) */
+  html.ln-open.an-open .an__x { top: 8px; right: 8px; width: 34px; height: 34px; font-size: 1.35rem; }
+  html.ln-open.an-open .an__top { padding: 10px 44px 8px 12px; gap: 10px; border-radius: 18px 18px 0 0; }
+  html.ln-open.an-open .an__icon { width: 40px; height: 40px; border-radius: 10px; }
+  html.ln-open.an-open .an__eyebrow { padding: 2px 8px; font-size: .68rem; }
+  html.ln-open.an-open .an__top h2 { margin: 3px 0 0; font-size: 1.08rem; line-height: 1.25; }
+  html.ln-open.an-open .an__body { padding: 8px 14px 6px; }
+  html.ln-open.an-open .an__lead { font-size: .85rem; line-height: 1.5; }
+  html.ln-open.an-open .an__install { margin-top: 8px; min-height: 44px; font-size: .92rem; }
+  html.ln-open.an-open .an__note { margin-top: 6px; padding: 6px 9px; font-size: .8rem; line-height: 1.45; }
+  html.ln-open.an-open .an__tabs { margin: 8px 0 6px; }
+  html.ln-open.an-open .an__tabs button { min-height: 32px; font-size: .84rem; }
+  html.ln-open.an-open .an__steps { gap: 5px; }
+  html.ln-open.an-open .an__steps li { padding-left: 30px; min-height: 22px; font-size: .85rem; line-height: 1.45; }
+  html.ln-open.an-open .an__steps li::before { width: 21px; height: 21px; line-height: 21px; font-size: .76rem; }
+  html.ln-open.an-open .an__more { margin-top: 8px; min-height: 44px; font-size: .88rem; }
+  html.ln-open.an-open .an__foot { margin-top: 2px; }
+  html.ln-open.an-open .an__skip,
+  html.ln-open.an-open .an__done,
+  html.ln-open.an-open .an__close { padding: 6px 2px; font-size: .8rem; }
+
+  /* 아래: 고신교회 100주년 공동 기도문 — 포스터 전체가 아래 칸 안에 들어오도록 줄이고, 누르면 원본을 크게 봅니다 */
+  html.ln-open.pn-open .pn__x { top: 6px; right: 6px; width: 32px; height: 32px; font-size: 1.3rem; }
+  html.ln-open.pn-open .pn__view { display: flex; justify-content: center; background: #fff; }
+  html.ln-open.pn-open .pn__img { width: auto; max-width: 100%; height: auto; max-height: calc(50vh - 70px); max-height: calc(50dvh - 70px); }
+  html.ln-open.pn-open .pn__foot { padding: 2px 12px 4px; }
+  html.ln-open.pn-open .pn__skip,
+  html.ln-open.pn-open .pn__zoom,
+  html.ln-open.pn-open .pn__close { padding: 6px 4px; font-size: .8rem; }
 }

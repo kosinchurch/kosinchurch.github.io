@@ -1555,17 +1555,16 @@
 
   /* ---- 홈 팝업 순서 정리: 보통은 팝업이 한 번에 하나씩 차례로 뜹니다 ----
      통역 안내(1) → 말씀과 찬양(2) → 앱 설치(3) → 찬양 듣기(9) 순서이고, 앞 팝업이 닫힌 뒤 0.6초 쉬었다가 다음 팝업이 뜹니다.
-     다만 화면이 넓으면(900px 이상) '실시간 통역 안내'(왼쪽)와 '고신교회 앱 설치'(오른쪽) 두 팝업이 겹치지 않게 좌우로 나란히 동시에 뜹니다.
-     (좁은 화면에서는 예전처럼 하나씩 차례로 뜹니다. 모양은 style.css 의 html.ln-open.an-open 규칙)
+     다만 '실시간 통역 안내'(왼쪽)와 '고신교회 앱 설치'(오른쪽) 두 팝업이 나란히 이어서 줄을 서 있으면 화면 폭과 관계없이 동시에 뜹니다.
+     (데스크톱은 좌우 나란히, 휴대폰은 위·아래 2단으로. 모양은 style.css 의 html.ln-open.an-open 규칙)
      영상을 틀면 남은 팝업은 모두 취소합니다. 새 팝업을 만들 때는 popupAdd(순서, 여는 함수, 'left'|'right') 로 줄을 세우고, 닫을 때 popupDone(그 항목) 을 부르세요.
-     'left'·'right' 를 붙인 팝업 둘이 나란히 이어서 줄을 서 있고 화면이 넓을 때만 동시에 뜹니다. */
+     'left'·'right' 를 붙인 팝업 둘이 나란히 이어서 줄을 서 있으면 동시에 뜹니다. */
   var PQ = { list: [], cur: [], timer: 0, first: 700, gap: 600 };
-  function popupWide() { try { return !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches); } catch (e) { return false; } }
   function popupKick(ms) { clearTimeout(PQ.timer); PQ.timer = setTimeout(popupNext, ms); }
   function popupNext() {
     if (PQ.cur.length) return;
     var it = PQ.list.shift(); if (!it) return;
-    if (it.side && PQ.list.length && PQ.list[0].side && PQ.list[0].side !== it.side && popupWide()) {   // 데스크톱: 좌우로 나란히 동시에
+    if (it.side && PQ.list.length && PQ.list[0].side && PQ.list[0].side !== it.side) {   // 두 안내 팝업(통역·앱 설치)은 모든 화면 폭에서 동시에
       var mate = PQ.list.shift();
       PQ.cur = [it, mate];
       it.open(); mate.open();
@@ -1582,6 +1581,13 @@
     var i = PQ.cur.indexOf(it); if (i < 0) return;   // 지금 떠 있는 팝업이 아니면 그냥 지나갑니다
     PQ.cur.splice(i, 1);
     if (!PQ.cur.length) popupKick(PQ.gap);
+  }
+  /* 두 팝업(통역=left, 앱 설치=right)이 함께 떠 있을 때 어두운 배경을 누른 자리로 어느 쪽을 닫을지 정합니다.
+     휴대폰(899px 이하)은 위·아래 2단이라 위/아래 절반, 데스크톱은 좌우 2단이라 왼쪽/오른쪽 절반으로 나눕니다. */
+  function dismissAt(e) {
+    var narrow = false; try { narrow = !!(window.matchMedia && window.matchMedia('(max-width: 899px)').matches); } catch (err) {}
+    var first = narrow ? e.clientY < window.innerHeight / 2 : e.clientX < window.innerWidth / 2;
+    document.dispatchEvent(new CustomEvent('kosin:popup-dismiss', { detail: first ? 'left' : 'right' }));
   }
   document.addEventListener('kosin:video-open', function () { PQ.list.length = 0; clearTimeout(PQ.timer); });
 
@@ -1686,8 +1692,14 @@
       if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) {} }
       popupDone(me);
     }
-    box.addEventListener('click', function (e) { if (e.target === box) close(); });
-    document.addEventListener('kosin:popup-dismiss', function (e) { if (e.detail === 'left') close(); });   // 나란히 떠 있을 때 배경 왼쪽을 누르면 닫힘
+    box.addEventListener('click', function (e) {
+      if (e.target !== box) return;
+      // 두 팝업이 함께 떠 있을 때는 어두운 배경을 누른 쪽만 닫습니다 (모바일은 위/아래, 데스크톱은 왼쪽/오른쪽)
+      var h = document.documentElement;
+      if (h.classList.contains('pn-open') || h.classList.contains('an-open')) { dismissAt(e); return; }
+      close();
+    });
+    document.addEventListener('kosin:popup-dismiss', function (e) { if (e.detail === 'left') close(); });   // 함께 떠 있을 때 왼쪽(위)을 누르면 통역 안내 닫힘
     $('.ln__x', el).addEventListener('click', close); $('.ln__close', el).addEventListener('click', close);
     $('.ln__skip', el).addEventListener('click', function () { try { localStorage.setItem('kosin-live-skip', new Date().toDateString()); } catch (e) {} close(); });
     $('.ln__go', el).addEventListener('click', function () { setTimeout(close, 150); });
@@ -1703,7 +1715,64 @@
       if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
     });
     document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
-    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(1, open, 'left');   // 넓은 화면에서는 왼쪽에
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(1, open, 'left');   // 동시에 뜰 때 왼쪽(모바일 위)에
+  };
+
+  /* 고신교회 100주년을 향한 공동 기도(이미지) 팝업 (홈): 부흥회 공동 기도문 포스터를 보여 줍니다. (설정: data/church.js 의 prayerNotice)
+     startDate ~ endDate(한국 시간, endDate 하루 끝까지) 사이에만 뜹니다. 2026-12-26 ~ 2027-01-09 노출, 2027-01-10 부터는 저절로 뜨지 않습니다.
+     같은 방문 중에는 다시 뜨지 않고, "오늘 하루 열지 않기"를 누르면 그날은 뜨지 않습니다.
+     이미지를 누르면 원본 이미지를 새 탭에서 크게 볼 수 있습니다. 닫으면(통역 안내와 함께 떠 있을 때는 통역 안내를 닫으면) 찬양 듣기 팝업이 이어서 뜹니다. */
+  R['prayer-notice'] = function (el) {
+    var cfg = church().prayerNotice || {};
+    if (cfg.enabled === false || !cfg.img) return;
+    // 오늘 날짜를 한국 시간(KST) YYYY-MM-DD 로 구합니다. 이 날짜가 startDate 보다 이르거나 endDate 보다 늦으면 뜨지 않습니다.
+    function kstToday() {
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+      catch (e) { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+    }
+    var today = kstToday();
+    if (cfg.startDate && today < cfg.startDate) return;
+    if (cfg.endDate && today > cfg.endDate) return;
+    var skip = false, seen = false, prev = null, me = null;
+    try { skip = localStorage.getItem('kosin-prayer-skip') === new Date().toDateString(); seen = sessionStorage.getItem('kosin-prayer-seen') === '1'; } catch (e) {}
+    var alt = cfg.alt || '고신교회 100주년을 향한 공동 기도 — 부흥회 공동 기도문', img = link(cfg.img);
+    el.innerHTML = '<div class="pn" hidden role="dialog" aria-modal="true" aria-labelledby="pn-title"><div class="pn__panel">' +
+      '<h2 class="sr-only" id="pn-title">' + esc(alt) + '</h2>' +
+      '<button type="button" class="pn__x" aria-label="닫기">&times;</button>' +
+      '<a class="pn__view" href="' + esc(img) + '" target="_blank" rel="noopener" aria-label="공동 기도문 이미지 크게 보기 (새 창)">' +
+        '<img class="pn__img" src="' + esc(img) + '" width="1240" height="1754" alt="' + esc(alt) + '"></a>' +
+      '<div class="pn__foot"><button type="button" class="pn__skip">오늘 하루 열지 않기</button><a class="pn__zoom" href="' + esc(img) + '" target="_blank" rel="noopener">크게 보기</a><button type="button" class="pn__close">닫기</button></div>' +
+    '</div></div>';
+    var box = $('.pn', el), panel = $('.pn__panel', el);
+    function focusables() { return $$('button, a[href]', panel).filter(function (x) { return !x.disabled && x.offsetParent !== null; }); }
+    function open() {
+      if (!box.hidden) return;
+      prev = document.activeElement; box.hidden = false; document.documentElement.classList.add('pn-open');
+      try { sessionStorage.setItem('kosin-prayer-seen', '1'); } catch (e) {}
+      var go = $('.pn__view', el); if (go) go.focus({ preventScroll: true });
+    }
+    function close() {
+      if (box.hidden) return;
+      box.hidden = true; document.documentElement.classList.remove('pn-open');
+      if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) {} }
+      popupDone(me);
+    }
+    box.addEventListener('click', function (e) {
+      if (e.target !== box) return;
+      // 통역 안내와 함께 떠 있을 때는 어두운 배경을 누른 쪽 팝업만 닫습니다 (통역=왼쪽/위, 기도문=오른쪽/아래)
+      if (document.documentElement.classList.contains('ln-open')) { dismissAt(e); return; }
+      close();
+    });
+    document.addEventListener('kosin:popup-dismiss', function (e) { if (e.detail === 'right') close(); });
+    $('.pn__x', el).addEventListener('click', close); $('.pn__close', el).addEventListener('click', close);
+    $('.pn__skip', el).addEventListener('click', function () { try { localStorage.setItem('kosin-prayer-skip', new Date().toDateString()); } catch (e) {} close(); });
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+    });
+    document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(2, open, 'right');   // 통역 안내(1)와 함께 뜰 때 오른쪽(모바일 아래)에
   };
 
   /* "말씀과 찬양" 안내 팝업 (홈): 성경 읽기·통독·타자와 찬송가 듣기를 소개합니다. (예전 이름 "성경 타자 안내" — 설정 이름은 그대로 typingNotice)
@@ -1769,7 +1838,8 @@
   /* "고신교회 앱 설치" 안내 팝업 (홈): 홈 화면에 앱처럼 설치하는 방법을 쉬운 말로 알려 줍니다. 그림이 있는 자세한 안내는 app.html.
      이미 앱으로 열려 있으면 뜨지 않습니다. 같은 방문 중에는 다시 뜨지 않고, "오늘 하루 열지 않기"를 누르면 그날은 뜨지 않으며,
      "이미 설치했어요"를 누르면 이 기기에서는 다시 뜨지 않습니다. (끄려면 data/church.js 에 appNotice: { enabled: false } 를 적습니다)
-     통역 안내(1)·말씀과 찬양(2) 다음, 찬양 듣기(9)보다 먼저 뜹니다. */
+     통역 안내(1)·말씀과 찬양(2) 다음, 찬양 듣기(9)보다 먼저 뜹니다.
+     2026-12-26 사용자 요청으로 홈 자동 팝업에서 꺼 둠 (data/church.js 의 appNotice.enabled:false). app.html 안내 페이지와 링크는 그대로. */
   R['app-notice'] = function (el) {
     var cfg = church().appNotice || {};
     if (cfg.enabled === false) return;
@@ -1832,8 +1902,8 @@
     });
     box.addEventListener('click', function (e) {
       if (e.target !== box) return;
-      // 통역 안내와 좌우로 나란히 떠 있을 때는 어두운 배경을 누른 쪽 팝업만 닫습니다 (통역=왼쪽, 앱 설치=오른쪽)
-      if (document.documentElement.classList.contains('ln-open')) { document.dispatchEvent(new CustomEvent('kosin:popup-dismiss', { detail: e.clientX < window.innerWidth / 2 ? 'left' : 'right' })); return; }
+      // 통역 안내와 함께 떠 있을 때는 어두운 배경을 누른 쪽 팝업만 닫습니다 (통역=왼쪽/위, 앱 설치=오른쪽/아래)
+      if (document.documentElement.classList.contains('ln-open')) { dismissAt(e); return; }
       close();
     });
     document.addEventListener('kosin:popup-dismiss', function (e) { if (e.detail === 'right') close(); });
@@ -1847,7 +1917,7 @@
       if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
     });
     document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
-    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(3, open, 'right');   // 넓은 화면에서는 오른쪽에
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(3, open, 'right');   // 동시에 뜰 때 오른쪽(모바일 아래)에
   };
 
   /* ---------------------------------------------------------------- 시작 */

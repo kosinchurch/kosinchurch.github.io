@@ -35,6 +35,12 @@ KOSIN.church = {
   // 2026-12-26 사용자 요청으로 홈 팝업에서 뺐습니다(말씀 관련 팝업은 올리지 않음). 다시 띄우려면 enabled:true, autoOpen:true 로 바꾸세요.
   // 팝업 위쪽 그림에 쓰이는 말씀은 verse / verseRef 로 바꿀 수 있습니다 (저작권이 풀린 개역한글 본문만 쓰세요).
   typingNotice: { enabled: false, autoOpen: false },
+  // "고신교회 앱 설치" 안내 팝업: 2026-12-26 사용자 요청으로 홈 자동 팝업에서 꺼 둠. (app.html 안내 페이지와 링크는 그대로)
+  // 다시 띄우려면 appNotice: { enabled: true } 로 바꾸거나 이 줄을 지우세요.
+  appNotice: { enabled: false },
+  // 고신교회 100주년 공동 기도문 팝업(홈): A4 기도문 포스터 이미지를 보여 줍니다.
+  // startDate ~ endDate (한국 시간, endDate 하루 끝까지) 사이에만 뜹니다. 2027-01-10 부터는 저절로 뜨지 않습니다. enabled:false 로 바꾸면 바로 꺼집니다.
+  prayerNotice: { enabled: true, startDate: '2026-12-26', endDate: '2027-01-09', img: 'assets/img/prayer-100th.webp', alt: '고신교회 100주년을 향한 공동 기도 — 부흥회 공동 기도문' },
   // 게시물 조회수: 글을 펼쳐 보거나 눌러서 이동하면 1씩 늘고, 목록의 줄마다 "조회 N" 으로 보입니다 (0 이면 숨김). enabled:false 로 바꾸면 통째로 사라집니다.
   // 저장소는 로그인 기능과 같은 Supabase 프로젝트의 post_views 표입니다 (설정 SQL: _admin/supabase-views.sql). url·key 는 공개돼도 되는 값(프로젝트 주소·publishable key)입니다.
   viewCounter: { enabled: true, url: 'https://cefnsnrsphorsxprsrvp.supabase.co', key: 'sb_publishable_NmTePyAnZXqNL4aZQN3FOA_qp6-eld0' },
