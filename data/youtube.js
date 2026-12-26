@@ -4,7 +4,7 @@
 window.KOSIN = window.KOSIN || {};
 KOSIN.youtubeAuto = {
   "videos": [
-    {"youtube":"CCV8EOITeGI","date":"2026-12-26","p":"2026-12-26T03:57:50Z","title":"주의 사자의 분부대로"},
+    {"youtube":"CCV8EOITeGI","date":"2026-12-26","p":"2026-12-26T03:57:59Z","title":"주의 사자의 분부대로"},
     {"youtube":"DFpI_jPIZmo","date":"2026-12-23","p":"2026-12-23T03:33:03Z","title":"\"아브라함의 복이\" (2026.12.20) | 고신교회 - 김경헌 담임목사"},
     {"youtube":"Rh89k-T5-bE","date":"2026-12-20","p":"2026-12-20T12:18:01Z","title":"아브라함의 복이"},
     {"youtube":"6p6DNM1K2Pw","date":"2026-12-16","p":"2026-12-16T00:58:24Z","title":"저주를 받은 바 되사"},
