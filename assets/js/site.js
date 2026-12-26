@@ -456,8 +456,8 @@
   function bookCard(b) {
     return '<a class="book-card" href="' + esc(link('books/detail.html?id=' + encodeURIComponent(b.id))) + '">' + bookCover(b) + '<h3>' + esc(b.title) + '</h3>' + (b.oneLine ? '<p>' + esc(b.oneLine) + '</p>' : '') + '<span class="more">자세히 보기 ' + ico('arrow') + '</span></a>';
   }
-  function galleryItem(g) {   // 메인의 "행사 사진" 한 장 (누르면 그 행사 글로 이동)
-    return '<a class="gallery__item" href="' + esc(link(g.href)) + '"><img src="' + esc(link(g.img)) + '" alt="' + esc(g.title) + '" loading="lazy"><span class="gallery__cap">' + esc(g.title) + (g.date ? ' · ' + fmtDate(g.date) : '') + '</span></a>';
+  function galleryItem(g) {   // 메인의 "행사 사진" 한 장 (누르면 그 행사 글로 이동). 영상만 있는 행사는 유튜브 썸네일에 재생 표시를 붙입니다
+    return '<a class="gallery__item' + (g.video ? ' gallery__item--video' : '') + '" href="' + esc(link(g.href)) + '"><img src="' + esc(link(g.img)) + '" alt="' + esc(g.title) + '" loading="lazy">' + (g.video ? '<span class="card__play" aria-hidden="true">' + ico('play') + '</span>' : '') + '<span class="gallery__cap">' + esc(g.title) + (g.date ? ' · ' + fmtDate(g.date) : '') + '</span></a>';
   }
   function deptTimeObj(d) { var id = d.timeId || d.id; return (D.worshipTimes || []).filter(function (t) { return t.id === id; })[0]; }
   function deptTime(d) { var t = deptTimeObj(d); return t ? t.day + ' ' + t.time : (d.timeText || ''); }
@@ -1214,13 +1214,23 @@
       '<p style="margin-top:12px"><strong>문의</strong><br>' + (s.contact ? esc(s.contact) + '<br>' : '') + '<a href="' + telHref(c.phone) + '">' + esc(c.phone) + '</a></p></aside></div>';
   };
 
-  /* 메인의 "행사 사진": 사진이 올라온 행사의 첫 사진을 최신순으로 보여 줍니다. 사진이 올라온 행사가 없으면 이 구역은 숨겨집니다. */
+  /* 메인의 "행사 사진": 사진이 올라온 행사의 첫 사진을 최신순으로 보여 줍니다.
+     사진 없이 영상만 있는 행사는 첫 유튜브 영상의 썸네일로 함께 보여 줍니다 (mp4 처럼 유튜브가 아닌 영상만 있으면 건너뜁니다).
+     보여 줄 것이 없으면 이 구역은 숨겨집니다. */
   R.gallery = function (el) {
     var list = [], limit = +el.getAttribute('data-limit') || 0, cat = el.getAttribute('data-category'), emptyMsg = el.getAttribute('data-empty');
     visible(D.events).slice().sort(byDateDesc).forEach(function (ev) {
       var pn = photoNames(ev);
       if (cat && ev.category !== cat) return;   // data-category="교회행사" / "선교행사" 로 나눠 보여 줍니다
-      if (pn.length && ev.id) list.push({ img: eventFile(ev, pn[0]), title: ev.title, date: ev.date, href: eventPage(ev) + '#' + ev.id });
+      if (!ev.id) return;
+      if (pn.length) { list.push({ img: eventFile(ev, pn[0]), title: ev.title, date: ev.date, href: eventPage(ev) + '#' + ev.id }); return; }
+      var yt = '';
+      (ev.videos || []).forEach(function (v) {   // videos: ['유튜브ID', '영상.mp4'] 또는 { id: … } — 유튜브 ID 만 썸네일로 씁니다
+        if (yt) return;
+        var o = typeof v === 'string' ? { id: v } : (v || {}), id = o.id || o.file || '';
+        if (id && !/\.(mp4|webm|mov)$/i.test(id)) yt = id;
+      });
+      if (yt) list.push({ img: 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg', title: ev.title, date: ev.date, href: eventPage(ev) + '#' + ev.id, video: true });
     });
     if (limit) list = list.slice(0, limit);
     if (!list.length) {

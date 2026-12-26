@@ -341,6 +341,12 @@ a.msl-slide:hover, a.msl-slide:focus-visible { transform: translateY(-3px); box-
 .gallery__item img { transition: transform .35s; }
 .gallery__item:hover img, .gallery__item:focus-visible img { transform: scale(1.05); }
 .gallery__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; color: #fff; font-weight: 500; font-size: .95rem; background: linear-gradient(180deg, rgba(42,8,20,0), rgba(42,8,20,.82)); }
+.gallery__item--video { background: #2a0814; }
+.gallery__item--video img { transform: scale(1.334); }   /* 유튜브 hqdefault 위아래 검은 띠를 잘라 4:3 칸을 꽉 채웁니다 */
+.gallery__item--video:hover img, .gallery__item--video:focus-visible img { transform: scale(1.4); }
+.gallery__item .card__play { top: 10px; right: 10px; bottom: auto; width: 30px; height: 30px; }
+.gallery__item .card__play .ico { width: 13px; height: 13px; opacity: 1; margin-left: 2px; }
+a.gallery__item:hover .card__play, a.gallery__item:focus-visible .card__play { transform: scale(1.1); background: var(--c-primary); }
 /* 행사 글 안의 사진·영상 */
 .event-photos { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .event-videos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 16px; }
