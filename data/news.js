@@ -21,6 +21,7 @@ KOSIN.notices = [
    PDF 를 assets/bulletins 폴더에 올리고, file 에 경로를 적습니다. 날짜가 가장 최근인 것이 메인의 '이번 주 주보'가 됩니다.
    예) { id: 'b-2026-12-27', title: '2026년 12월 27일 주보 (제52호)', date: '2026-12-27', file: 'assets/bulletins/2026-12-27.pdf' },   */
 KOSIN.bulletins = [
+  { id: 'b-2026-12-27', title: '2026년 12월 27일 주보 (제52호)', date: '2026-12-27', file: 'assets/bulletins/2026-12-27.pdf' },
   { id: 'b-2026-12-20', title: '2026년 12월 20일 주보 (제51호)', date: '2026-12-20', file: 'assets/bulletins/2026-12-20.pdf' },
   { id: 'b-2026-12-13', title: '2026년 12월 13일 주보 (제50호)', date: '2026-12-13', file: 'assets/bulletins/2026-12-13.pdf' },
   { id: 'b-2026-12-06', title: '2026년 12월 6일 주보 (제49호)', date: '2026-12-06', file: 'assets/bulletins/2026-12-06.pdf' },
