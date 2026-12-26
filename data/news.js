@@ -108,6 +108,7 @@ KOSIN.events = [
   /* ---- 2026년 (옛 홈페이지 "교회행사" 게시판에서 2026-11 옮김) ----
      videos : 유튜브 영상 ID (영상 썸네일을 누르면 유튜브에서 열림) / photos : 사진 장수 (assets/img/events/<id>_001.jpg …) */
   { id: 'e-2026-12-25', title: '성탄감사예배', date: '2026-12-25', category: '교회행사', photos: 2 },
+  { id: 'e-2026-12-24', title: '구주 성탄의 기쁨을 이웃과 나눕니다.', date: '2026-12-24', category: '교회행사', videos: ['xlNyfQ2IGeM'] },
   { id: 'e-2026-10-09', title: '네팔 구호를 위한 선교바자회 (10월 9~10일)', date: '2026-10-09', category: '교회행사', videos: ['RjU42R8dIz4', 'hqn7XmvCG-k'] },
   { id: 'e-2026-10-04', title: '전교인 가을소풍 (구덕꽃마을 공원)', date: '2026-10-04', category: '교회행사', videos: ['ccVevJk-yB8'] },
   { id: 'e-2026-06-28', title: '강송자, 윤상홍 선교관 개관식', date: '2026-06-28', category: '교회행사', videos: ['ShcjJwNkLm4'] },
