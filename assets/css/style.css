@@ -1065,3 +1065,15 @@ html.an-open { overflow: hidden; }
   .an__lead { font-size: .92rem; }
   .an__steps li { font-size: .92rem; }
 }
+
+/* ---------- 데스크톱: 실시간 통역 안내(왼쪽) + 고신교회 앱 설치(오른쪽) 나란히 ----------
+   화면이 넓으면(900px 이상) 두 안내 팝업이 겹치지 않게 왼쪽·오른쪽에 동시에 뜹니다.
+   좁은 화면(휴대폰)에서는 예전처럼 하나씩 차례로 뜹니다. (site.js 의 popupNext 참고)
+   통역 안내(.ln)가 화면 전체의 어두운 배경을 맡고, 앱 설치(.an)는 배경 없이 오른쪽 패널만 보여 줍니다. */
+@media (min-width: 900px) {
+  html.ln-open.an-open .ln,
+  html.ln-open.an-open .an { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html.ln-open.an-open .ln__panel { grid-column: 1; }
+  html.ln-open.an-open .an { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.ln-open.an-open .an__panel { grid-column: 2; }
+}

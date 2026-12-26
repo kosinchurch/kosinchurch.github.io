@@ -1553,22 +1553,36 @@
     });
   };
 
-  /* ---- 홈 팝업 순서 정리: 팝업은 한 번에 하나만 뜹니다 ----
+  /* ---- 홈 팝업 순서 정리: 보통은 팝업이 한 번에 하나씩 차례로 뜹니다 ----
      통역 안내(1) → 말씀과 찬양(2) → 앱 설치(3) → 찬양 듣기(9) 순서이고, 앞 팝업이 닫힌 뒤 0.6초 쉬었다가 다음 팝업이 뜹니다.
-     영상을 틀면 남은 팝업은 모두 취소합니다. 새 팝업을 만들 때는 popupAdd(순서, 여는 함수) 로 줄을 세우고, 닫을 때 popupDone(그 항목) 을 부르세요. */
-  var PQ = { list: [], cur: null, timer: 0, first: 700, gap: 600 };
+     다만 화면이 넓으면(900px 이상) '실시간 통역 안내'(왼쪽)와 '고신교회 앱 설치'(오른쪽) 두 팝업이 겹치지 않게 좌우로 나란히 동시에 뜹니다.
+     (좁은 화면에서는 예전처럼 하나씩 차례로 뜹니다. 모양은 style.css 의 html.ln-open.an-open 규칙)
+     영상을 틀면 남은 팝업은 모두 취소합니다. 새 팝업을 만들 때는 popupAdd(순서, 여는 함수, 'left'|'right') 로 줄을 세우고, 닫을 때 popupDone(그 항목) 을 부르세요.
+     'left'·'right' 를 붙인 팝업 둘이 나란히 이어서 줄을 서 있고 화면이 넓을 때만 동시에 뜹니다. */
+  var PQ = { list: [], cur: [], timer: 0, first: 700, gap: 600 };
+  function popupWide() { try { return !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches); } catch (e) { return false; } }
   function popupKick(ms) { clearTimeout(PQ.timer); PQ.timer = setTimeout(popupNext, ms); }
   function popupNext() {
-    if (PQ.cur) return;
+    if (PQ.cur.length) return;
     var it = PQ.list.shift(); if (!it) return;
-    PQ.cur = it; it.open();
+    if (it.side && PQ.list.length && PQ.list[0].side && PQ.list[0].side !== it.side && popupWide()) {   // 데스크톱: 좌우로 나란히 동시에
+      var mate = PQ.list.shift();
+      PQ.cur = [it, mate];
+      it.open(); mate.open();
+      return;
+    }
+    PQ.cur = [it]; it.open();
   }
-  function popupAdd(rank, open) {
-    var it = { r: rank, open: open };
+  function popupAdd(rank, open, side) {
+    var it = { r: rank, open: open, side: side || '' };
     PQ.list.push(it); PQ.list.sort(function (a, b) { return a.r - b.r; });
     popupKick(PQ.first); return it;
   }
-  function popupDone(it) { if (!it || PQ.cur !== it) return; PQ.cur = null; popupKick(PQ.gap); }
+  function popupDone(it) {
+    var i = PQ.cur.indexOf(it); if (i < 0) return;   // 지금 떠 있는 팝업이 아니면 그냥 지나갑니다
+    PQ.cur.splice(i, 1);
+    if (!PQ.cur.length) popupKick(PQ.gap);
+  }
   document.addEventListener('kosin:video-open', function () { PQ.list.length = 0; clearTimeout(PQ.timer); });
 
   /* ---- 앱 설치(홈 화면에 추가) 도우미: 휴대폰 종류 알아내기, 크롬이 알려 주는 "설치 가능" 신호 붙잡기 ---- */
@@ -1673,6 +1687,7 @@
       popupDone(me);
     }
     box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.addEventListener('kosin:popup-dismiss', function (e) { if (e.detail === 'left') close(); });   // 나란히 떠 있을 때 배경 왼쪽을 누르면 닫힘
     $('.ln__x', el).addEventListener('click', close); $('.ln__close', el).addEventListener('click', close);
     $('.ln__skip', el).addEventListener('click', function () { try { localStorage.setItem('kosin-live-skip', new Date().toDateString()); } catch (e) {} close(); });
     $('.ln__go', el).addEventListener('click', function () { setTimeout(close, 150); });
@@ -1688,7 +1703,7 @@
       if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
     });
     document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
-    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(1, open);
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(1, open, 'left');   // 넓은 화면에서는 왼쪽에
   };
 
   /* "말씀과 찬양" 안내 팝업 (홈): 성경 읽기·통독·타자와 찬송가 듣기를 소개합니다. (예전 이름 "성경 타자 안내" — 설정 이름은 그대로 typingNotice)
@@ -1815,7 +1830,13 @@
         if (ev.userChoice && ev.userChoice.then) ev.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { try { localStorage.setItem('kosin-app-done', '1'); } catch (e) {} close(); } });
       } catch (e) {}
     });
-    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    box.addEventListener('click', function (e) {
+      if (e.target !== box) return;
+      // 통역 안내와 좌우로 나란히 떠 있을 때는 어두운 배경을 누른 쪽 팝업만 닫습니다 (통역=왼쪽, 앱 설치=오른쪽)
+      if (document.documentElement.classList.contains('ln-open')) { document.dispatchEvent(new CustomEvent('kosin:popup-dismiss', { detail: e.clientX < window.innerWidth / 2 ? 'left' : 'right' })); return; }
+      close();
+    });
+    document.addEventListener('kosin:popup-dismiss', function (e) { if (e.detail === 'right') close(); });
     $('.an__x', el).addEventListener('click', close); $('.an__close', el).addEventListener('click', close);
     $('.an__skip', el).addEventListener('click', function () { try { localStorage.setItem('kosin-app-skip', new Date().toDateString()); } catch (e) {} close(); });
     $('.an__done', el).addEventListener('click', function () { try { localStorage.setItem('kosin-app-done', '1'); } catch (e) {} close(); });
@@ -1826,7 +1847,7 @@
       if (e.key === 'Tab') { var f = focusables(); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
     });
     document.addEventListener('kosin:video-open', close);   // 영상을 틀면 안내 팝업은 닫습니다
-    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(3, open);
+    if (cfg.autoOpen !== false && !skip && !seen) me = popupAdd(3, open, 'right');   // 넓은 화면에서는 오른쪽에
   };
 
   /* ---------------------------------------------------------------- 시작 */
