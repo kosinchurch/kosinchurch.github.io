@@ -344,6 +344,8 @@ a.msl-slide:hover, a.msl-slide:focus-visible { transform: translateY(-3px); box-
 .gallery__item--video { background: #2a0814; }
 .gallery__item--video img { transform: scale(1.334); }   /* 유튜브 hqdefault 위아래 검은 띠를 잘라 4:3 칸을 꽉 채웁니다 */
 .gallery__item--video:hover img, .gallery__item--video:focus-visible img { transform: scale(1.4); }
+.gallery__item--video.gallery__item--wide img { transform: none; }   /* 구글 드라이브 썸네일(16:9)은 검은 띠가 없어 늘리지 않고 그대로 채웁니다 */
+.gallery__item--video.gallery__item--wide:hover img, .gallery__item--video.gallery__item--wide:focus-visible img { transform: scale(1.05); }
 .gallery__item .card__play { top: 10px; right: 10px; bottom: auto; width: 30px; height: 30px; }
 .gallery__item .card__play .ico { width: 13px; height: 13px; opacity: 1; margin-left: 2px; }
 a.gallery__item:hover .card__play, a.gallery__item:focus-visible .card__play { transform: scale(1.1); background: var(--c-primary); }

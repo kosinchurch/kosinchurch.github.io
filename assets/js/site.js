@@ -36,6 +36,13 @@
   function church() { return D.church || {}; }
   function getPath(path) { return path.split('.').reduce(function (o, k) { return o && o[k]; }, D) || []; }
   function ytWatch(id) { return 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); }
+  /* 구글 드라이브에 올린 영상(링크가 있는 모든 사용자 공개)은 파일을 저장소에 올리지 않고 드라이브 미리보기(preview)로 재생합니다.
+     { drive: '파일ID' } 또는 { drive: 'https://drive.google.com/file/d/파일ID/view' } → 영상 카드를 누르면 이 페이지 위 재생창에서 재생 */
+  function driveId(v) {
+    var s = String(v || ''), m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^#]*\bid=)([A-Za-z0-9_-]+)/);
+    if (m) return m[1];
+    return /^[A-Za-z0-9_-]{20,}$/.test(s) ? s : '';
+  }
 
   /* {{time:id}} {{place:id}} {{phone}} 자동 치환, 글 안의 상대 링크 보정 */
   function tokens(text) {
@@ -315,7 +322,8 @@
   /* ---- 행사 글의 사진·영상 ----
      photos : 12   → assets/img/events/ 폴더의 <행사id>_001.jpg ~ <행사id>_012.jpg 12장 (사진 수만 적으면 됩니다)
               또는 ['a.jpg', 'b.jpg'] 처럼 파일 이름을 직접 적어도 됩니다 (같은 폴더, 전체 경로도 가능)
-     videos : ['유튜브영상ID', 'clip.mp4']  → 유튜브는 영상 ID, 짧은 mp4 파일은 같은 폴더에 올리고 파일 이름을 적습니다 */
+     videos : ['유튜브영상ID', 'clip.mp4', { drive: '드라이브 파일ID 또는 공유 링크' }]  → 유튜브는 영상 ID, 짧은 mp4 파일은 같은 폴더에 올리고 파일 이름을 적습니다.
+              구글 드라이브 영상은 파일을 저장소에 올리지 않고 드라이브 미리보기(preview)로 재생합니다 (링크 공유: 링크가 있는 모든 사용자). */
   function eventFile(x, f) { return /^(https?:|assets\/)/.test(f) ? f : (x.dir || 'assets/img/events') + '/' + f; }   // dir: 사진 폴더를 따로 지정 (선교보고 등)
   function photoNames(x) {
     if (x.parts) { var all = []; x.parts.forEach(function (p) { all = all.concat(p.photos || []); }); return all; }   // parts: 글과 사진을 번갈아 보여 주는 글 (아래 partsHtml)
@@ -324,7 +332,8 @@
     return p || [];
   }
   function videoItem(x, v) {
-    var o = typeof v === 'string' ? { id: v } : (v || {}), id = o.id || o.file || '';
+    var o = typeof v === 'string' ? { id: v } : (v || {}), id = o.id || o.file || '', drv = driveId(o.drive);
+    if (drv) return '<a class="event-video" href="https://drive.google.com/file/d/' + encodeURIComponent(drv) + '/view" target="_blank" rel="noopener" data-video="drive" data-vt="' + esc(o.title || x.title) + '" aria-label="' + esc(o.title || x.title) + ' 영상 보기 (구글 드라이브)"><img src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(drv) + '&sz=w640" alt="" loading="lazy" width="640" height="360"><span class="card__play" aria-hidden="true">' + ico('play') + '</span></a>';
     if (/\.(mp4|webm|mov)$/i.test(id)) return '<video class="event-video" controls preload="metadata" playsinline src="' + esc(link(eventFile(x, id))) + '"></video>';
     return '<a class="event-video" href="' + ytWatch(id) + '" target="_blank" rel="noopener" aria-label="' + esc(o.title || x.title) + ' 영상 보기 (유튜브)"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="270"><span class="card__play" aria-hidden="true">' + ico('play') + '</span></a>';
   }
@@ -456,8 +465,8 @@
   function bookCard(b) {
     return '<a class="book-card" href="' + esc(link('books/detail.html?id=' + encodeURIComponent(b.id))) + '">' + bookCover(b) + '<h3>' + esc(b.title) + '</h3>' + (b.oneLine ? '<p>' + esc(b.oneLine) + '</p>' : '') + '<span class="more">자세히 보기 ' + ico('arrow') + '</span></a>';
   }
-  function galleryItem(g) {   // 메인의 "행사 사진" 한 장 (누르면 그 행사 글로 이동). 영상만 있는 행사는 유튜브 썸네일에 재생 표시를 붙입니다
-    return '<a class="gallery__item' + (g.video ? ' gallery__item--video' : '') + '" href="' + esc(link(g.href)) + '"><img src="' + esc(link(g.img)) + '" alt="' + esc(g.title) + '" loading="lazy">' + (g.video ? '<span class="card__play" aria-hidden="true">' + ico('play') + '</span>' : '') + '<span class="gallery__cap">' + esc(g.title) + (g.date ? ' · ' + fmtDate(g.date) : '') + '</span></a>';
+  function galleryItem(g) {   // 메인의 "행사 사진" 한 장 (누르면 그 행사 글로 이동). 영상만 있는 행사는 유튜브·드라이브 썸네일에 재생 표시를 붙입니다
+    return '<a class="gallery__item' + (g.video ? ' gallery__item--video' : '') + (g.wide ? ' gallery__item--wide' : '') + '" href="' + esc(link(g.href)) + '"><img src="' + esc(link(g.img)) + '" alt="' + esc(g.title) + '" loading="lazy">' + (g.video ? '<span class="card__play" aria-hidden="true">' + ico('play') + '</span>' : '') + '<span class="gallery__cap">' + esc(g.title) + (g.date ? ' · ' + fmtDate(g.date) : '') + '</span></a>';
   }
   function deptTimeObj(d) { var id = d.timeId || d.id; return (D.worshipTimes || []).filter(function (t) { return t.id === id; })[0]; }
   function deptTime(d) { var t = deptTimeObj(d); return t ? t.day + ' ' + t.time : (d.timeText || ''); }
@@ -1215,7 +1224,7 @@
   };
 
   /* 메인의 "행사 사진": 사진이 올라온 행사의 첫 사진을 최신순으로 보여 줍니다.
-     사진 없이 영상만 있는 행사는 첫 유튜브 영상의 썸네일로 함께 보여 줍니다 (mp4 처럼 유튜브가 아닌 영상만 있으면 건너뜁니다).
+     사진 없이 영상만 있는 행사는 첫 유튜브 영상(또는 구글 드라이브 영상)의 썸네일로 함께 보여 줍니다 (mp4 처럼 유튜브·드라이브가 아닌 영상만 있으면 건너뜁니다).
      보여 줄 것이 없으면 이 구역은 숨겨집니다. */
   R.gallery = function (el) {
     var list = [], limit = +el.getAttribute('data-limit') || 0, cat = el.getAttribute('data-category'), emptyMsg = el.getAttribute('data-empty');
@@ -1224,13 +1233,14 @@
       if (cat && ev.category !== cat) return;   // data-category="교회행사" / "선교행사" 로 나눠 보여 줍니다
       if (!ev.id) return;
       if (pn.length) { list.push({ img: eventFile(ev, pn[0]), title: ev.title, date: ev.date, href: eventPage(ev) + '#' + ev.id }); return; }
-      var yt = '';
-      (ev.videos || []).forEach(function (v) {   // videos: ['유튜브ID', '영상.mp4'] 또는 { id: … } — 유튜브 ID 만 썸네일로 씁니다
-        if (yt) return;
+      var yt = '', drv = '';
+      (ev.videos || []).forEach(function (v) {   // videos: ['유튜브ID', '영상.mp4', { drive: … }] — 유튜브 ID 와 드라이브 영상만 썸네일로 씁니다
         var o = typeof v === 'string' ? { id: v } : (v || {}), id = o.id || o.file || '';
-        if (id && !/\.(mp4|webm|mov)$/i.test(id)) yt = id;
+        if (!yt && id && !/\.(mp4|webm|mov)$/i.test(id)) yt = id;
+        if (!drv && o.drive) drv = driveId(o.drive);
       });
       if (yt) list.push({ img: 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg', title: ev.title, date: ev.date, href: eventPage(ev) + '#' + ev.id, video: true });
+      else if (drv) list.push({ img: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(drv) + '&sz=w640', title: ev.title, date: ev.date, href: eventPage(ev) + '#' + ev.id, video: true, wide: true });   // 드라이브 썸네일은 16:9
     });
     if (limit) list = list.slice(0, limit);
     if (!list.length) {
@@ -1332,7 +1342,8 @@
   /* ---- 영상 재생창 ----
      설교·3분 묵상·쇼츠·행사 영상처럼 유튜브 주소(watch?v=… / shorts/…)로 걸린 링크를 누르면, 유튜브로 넘어가지 않고
      이 페이지 위에서 바로 재생합니다. 재생창 안의 "유튜브에서 보기" 버튼으로 유튜브에서 열 수 있습니다.
-     (Ctrl·⌘·Shift 를 누른 채 클릭하거나 가운데 버튼으로 누르면 평소처럼 새 탭에서 유튜브가 열립니다.) */
+     구글 드라이브 영상 카드(a[data-video="drive"], .../file/d/<ID>/view)는 드라이브 미리보기(/preview)를 재생창에 띄웁니다.
+     (Ctrl·⌘·Shift 를 누른 채 클릭하거나 가운데 버튼으로 누르면 평소처럼 새 탭에서 열립니다.) */
   function setupVideoModal() {
     var box = document.createElement('div');
     box.className = 'vm'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '영상 재생');
@@ -1344,13 +1355,13 @@
     var scoreBox = $('.vm__score', box), scoreImg = $('img', scoreBox), lyrBox = $('.vm__lyr', scoreBox);
     scoreImg.addEventListener('error', function () { scoreImg.hidden = true; if (lyrBox.hidden) { scoreBox.hidden = true; box.classList.remove('has-score'); } });   // 악보 그림이 없으면 영상만 보입니다
     /* 영상 옆(좁은 화면은 아래)에 곁들일 것: score = 악보 그림 주소(링크의 data-score), lyr = 가사 HTML(링크의 data-lyrics → KOSIN.hymnLyrics(번호), 찬송가 듣기에서 곡마다 붙습니다) */
-    function open(src, ytUrl, title, isShort, trigger, score, lyr) {
+    function open(src, ytUrl, title, isShort, trigger, score, lyr, linkLabel) {
       opener = trigger || null;
       document.dispatchEvent(new CustomEvent('kosin:video-open'));   // 찬양 플레이어가 켜져 있으면 소리가 겹치지 않게 끕니다
       box.classList.toggle('is-short', !!isShort);
       frame.innerHTML = '<iframe src="' + src + '" title="' + esc(title || '영상') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
       titleEl.textContent = title || '';
-      ytBtn.href = ytUrl;
+      ytBtn.href = ytUrl; ytBtn.textContent = linkLabel || '유튜브에서 보기';
       if (score) { scoreImg.alt = (title || '') + ' 악보'; scoreImg.src = score; scoreImg.hidden = false; } else { scoreImg.hidden = true; scoreImg.removeAttribute('src'); }
       if (lyr) { lyrBox.innerHTML = lyr; lyrBox.hidden = false; } else { lyrBox.hidden = true; lyrBox.innerHTML = ''; }
       var side = !!(score || lyr); scoreBox.hidden = !side; box.classList.toggle('has-score', side);
@@ -1373,12 +1384,15 @@
       var m = href.match(new RegExp(YT + '(watch\\?v=|shorts\\/)([A-Za-z0-9_-]{11})'));                       // 영상 1개
       var pl = !m && href.match(new RegExp(YT + 'playlist\\?list=([A-Za-z0-9_-]+)'));                       // 재생목록 전체
       var many = !m && !pl && href.match(new RegExp(YT + 'watch_videos\\?video_ids=([A-Za-z0-9_,-]+)'));   // 여러 영상을 이어서 재생 (성경 통독)
-      if (!m && !pl && !many) return;
+      var drv = a.getAttribute('data-video') === 'drive' ? driveId(href) : '';   // 구글 드라이브 영상 카드
+      if (!m && !pl && !many && !drv) return;
       e.preventDefault();
       var t = a.querySelector('h3, strong, .short-card__title, .post-title') || a.querySelector('span');
       var title = a.getAttribute('data-vt') || (t ? t.textContent.trim() : (a.getAttribute('aria-label') || '').replace(/\s*(영상 보기|·).*$/, ''));
       var tail = '?autoplay=1&rel=0&playsinline=1', base = 'https://www.youtube-nocookie.com/embed/';
-      if (m) {
+      if (drv) {
+        open('https://drive.google.com/file/d/' + encodeURIComponent(drv) + '/preview', 'https://drive.google.com/file/d/' + encodeURIComponent(drv) + '/view', title, false, a, '', '', '드라이브에서 보기');
+      } else if (m) {
         open(base + encodeURIComponent(m[2]) + tail, (m[1] === 'shorts/' ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + encodeURIComponent(m[2]), title, m[1] === 'shorts/', a, a.getAttribute('data-score') || '', (a.getAttribute('data-lyrics') && window.KOSIN && KOSIN.hymnLyrics) ? KOSIN.hymnLyrics(+a.getAttribute('data-lyrics')) : '');
       } else if (pl) {
         open(base + 'videoseries?list=' + encodeURIComponent(pl[1]) + '&autoplay=1&rel=0&playsinline=1', 'https://www.youtube.com/playlist?list=' + encodeURIComponent(pl[1]), title, false, a);
