@@ -4,6 +4,7 @@
 window.KOSIN = window.KOSIN || {};
 KOSIN.youtubeAuto = {
   "videos": [
+    {"youtube":"-mK_9rqZ9Ps","date":"2026-12-28","p":"2026-12-27T22:49:40Z","title":"새해맞이 새벽부흥회 첫째날"},
     {"youtube":"JOldJHgrqQ0","date":"2026-12-27","p":"2026-12-27T11:54:08Z","title":"주의 손에서 받은 것으로"},
     {"youtube":"CCV8EOITeGI","date":"2026-12-26","p":"2026-12-26T03:57:59Z","title":"주의 사자의 분부대로"},
     {"youtube":"DFpI_jPIZmo","date":"2026-12-23","p":"2026-12-23T03:33:03Z","title":"\"아브라함의 복이\" (2026.12.20) | 고신교회 - 김경헌 담임목사"},
