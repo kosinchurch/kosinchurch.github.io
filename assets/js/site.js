@@ -335,7 +335,7 @@
     var o = typeof v === 'string' ? { id: v } : (v || {}), id = o.id || o.file || '', drv = driveId(o.drive);
     if (drv) return '<a class="event-video" href="https://drive.google.com/file/d/' + encodeURIComponent(drv) + '/view" target="_blank" rel="noopener" data-video="drive" data-vt="' + esc(o.title || x.title) + '" aria-label="' + esc(o.title || x.title) + ' 영상 보기 (구글 드라이브)"><img src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(drv) + '&sz=w640" alt="" loading="lazy" width="640" height="360"><span class="card__play" aria-hidden="true">' + ico('play') + '</span></a>';
     if (/\.(mp4|webm|mov)$/i.test(id)) return '<video class="event-video" controls preload="metadata" playsinline src="' + esc(link(eventFile(x, id))) + '"></video>';
-    return '<a class="event-video" href="' + ytWatch(id) + '" target="_blank" rel="noopener" aria-label="' + esc(o.title || x.title) + ' 영상 보기 (유튜브)"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="270"><span class="card__play" aria-hidden="true">' + ico('play') + '</span></a>';
+    return '<a class="event-video" href="' + ytWatch(id) + '" target="_blank" rel="noopener" data-vt="' + esc(o.title || x.title) + '" aria-label="' + esc(o.title || x.title) + ' 영상 보기 (유튜브)"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="270"><span class="card__play" aria-hidden="true">' + ico('play') + '</span></a>';
   }
   var EV_FIRST = 24;   // 사진이 많은 행사는 처음 24장만 보이고 "사진 더 보기"로 펼칩니다
   function eventMedia(x) {
