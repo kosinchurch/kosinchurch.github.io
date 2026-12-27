@@ -4,6 +4,7 @@
 window.KOSIN = window.KOSIN || {};
 KOSIN.youtubeAuto = {
   "videos": [
+    {"youtube":"JOldJHgrqQ0","date":"2026-12-27","p":"2026-12-27T11:54:08Z","title":"주의 손에서 받은 것으로"},
     {"youtube":"CCV8EOITeGI","date":"2026-12-26","p":"2026-12-26T03:57:59Z","title":"주의 사자의 분부대로"},
     {"youtube":"DFpI_jPIZmo","date":"2026-12-23","p":"2026-12-23T03:33:03Z","title":"\"아브라함의 복이\" (2026.12.20) | 고신교회 - 김경헌 담임목사"},
     {"youtube":"Rh89k-T5-bE","date":"2026-12-20","p":"2026-12-20T12:18:01Z","title":"아브라함의 복이"},
@@ -60,6 +61,8 @@ KOSIN.youtubeAuto = {
     {"youtube":"5MMY2mwmsVo","date":"2026-03-18","p":"2026-03-18T10:15:49Z","title":"\"두 아들이 있는데\" 2026. 03. 11 고신교회 수요성경공부","src":"live"}
   ],
   "shorts": [
+    {"youtube":"DHlflPOJhR8","date":"2026-12-27","p":"2026-12-27T11:53:58Z","title":"주의 손에서 받은 것으로 (1)"},
+    {"youtube":"2MieCXaPIck","date":"2026-12-27","p":"2026-12-27T11:53:48Z","title":"주의 손에서 받은 것으로(2) - 그리스도의 신부가 된 은혜"},
     {"youtube":"b3jQb061zo0","date":"2026-12-26","p":"2026-12-26T04:01:32Z","title":"주의 사자의 분부대로"},
     {"youtube":"vPrwC3AqPyY","date":"2026-12-20","p":"2026-12-20T12:18:19Z","title":"아브라함의 복이 (1)"},
     {"youtube":"HeaHsDA0HbY","date":"2026-12-20","p":"2026-12-20T12:18:11Z","title":"아브라함의 복이(2)"},
