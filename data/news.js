@@ -108,6 +108,7 @@ KOSIN.events = [
   { id: 'e-2025-04-05', title: '식목일', date: '2025-04-05', category: '교회행사', photos: 9 },
   /* ---- 2026년 (옛 홈페이지 "교회행사" 게시판에서 2026-11 옮김) ----
      videos : 유튜브 영상 ID (영상 썸네일을 누르면 유튜브에서 열림) / photos : 사진 장수 (assets/img/events/<id>_001.jpg …) */
+  { id: 'e-2026-12-29', title: '2026 어버이 위로회', date: '2026-12-29', category: '교회행사', videos: ['p7N9-Xrsdwk'] },
   { id: 'e-2026-12-25', title: '성탄감사예배', date: '2026-12-25', category: '교회행사', photos: 2 },
   { id: 'e-2026-12-24', title: '구주 성탄의 기쁨을 이웃과 나눕니다.', date: '2026-12-24', category: '교회행사', videos: ['xlNyfQ2IGeM'] },
   { id: 'e-2026-12-24-2', title: '2026 성탄절 전야제', date: '2026-12-24', category: '교회행사', videos: ['Tf7sEVHX2vM'] },
