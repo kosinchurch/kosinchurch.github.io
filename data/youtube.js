@@ -4,6 +4,7 @@
 window.KOSIN = window.KOSIN || {};
 KOSIN.youtubeAuto = {
   "videos": [
+    {"youtube":"UkCune5SbSM","date":"2026-12-30","p":"2026-12-30T03:41:11Z","title":"새해맞이 새벽부흥회 셋째날"},
     {"youtube":"dFKtuD4uaJs","date":"2026-12-29","p":"2026-12-28T23:56:06Z","title":"새해맞이 새벽부흥회 둘째날"},
     {"youtube":"-mK_9rqZ9Ps","date":"2026-12-28","p":"2026-12-27T22:49:40Z","title":"새해맞이 새벽부흥회 첫째날"},
     {"youtube":"JOldJHgrqQ0","date":"2026-12-27","p":"2026-12-27T11:54:08Z","title":"주의 손에서 받은 것으로"},
